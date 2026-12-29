@@ -1,4 +1,5 @@
 import { miniApp } from "../lib/platform";
+import { track } from "../lib/analytics";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   CaretLeft,
@@ -158,6 +159,16 @@ export default function Account({
       }
       const user = await res.json();
       login(user.email || user.zalo ? user : undefined);
+      if (action === "register" || action === "login")
+        track(action === "register" ? "sign_up" : "login", { method: "email" });
+      if (action === "logout") track("logout");
+      if (action === "save")
+        track("meal_save", { scheduled: schedule ? "yes" : "no" });
+      if (action === "complete" && "completed" in fields)
+        track("meal_completion", {
+          action: fields.completed ? "complete" : "undo",
+        });
+      if (action === "remove") track("meal_remove");
       if (next !== undefined) go(next);
     } catch {
       error(
@@ -223,6 +234,7 @@ export default function Account({
       return;
     }
     replace(entries);
+    track("meal_reuse");
   }
   return (
     <Modal l={l} title={title} close={() => go("")}>
@@ -316,6 +328,12 @@ export default function Account({
                       "Kalo uses a session cookie and stores your email, password hash, saved meals and schedule. Delete your account under Account.",
                     )}
                   </p>
+                  <p>
+                    {t(
+                      "Kalo dùng Google Analytics để thống kê lượt xem, lượt bấm và các thao tác như thêm món, quay món hay lưu bữa. Các sự kiện này không kèm email, mật khẩu, từ khóa tìm kiếm hoặc nội dung bữa ăn. Google Analytics có thể lưu cookie trên thiết bị của bạn.",
+                      "Kalo uses Google Analytics to measure page views, clicks and actions such as adding food, spinning the wheel and saving meals. These events exclude your email, password, search terms and meal contents. Google Analytics may store cookies on your device.",
+                    )}
+                  </p>
                 </>
               )}
               <button
@@ -386,7 +404,13 @@ export default function Account({
                   "Remove all items from your plate?",
                 )}
               </p>
-              <button className="primary wide" onClick={() => replace([])}>
+              <button
+                className="primary wide"
+                onClick={() => {
+                  replace([]);
+                  track("plate_clear");
+                }}
+              >
                 {t("Dọn đĩa", "Clear plate")}
               </button>
             </>
@@ -423,14 +447,16 @@ export default function Account({
                 <button
                   className="primary wide"
                   onClick={() =>
-                    download(items, l).catch(() =>
-                      error(
-                        t(
-                          "Không thể tạo ảnh. Hãy thử với ít món hơn.",
-                          "Could not create an image. Try fewer items.",
+                    download(items, l)
+                      .then(() => track("meal_image_download"))
+                      .catch(() =>
+                        error(
+                          t(
+                            "Không thể tạo ảnh. Hãy thử với ít món hơn.",
+                            "Could not create an image. Try fewer items.",
+                          ),
                         ),
-                      ),
-                    )
+                      )
                   }
                 >
                   <DownloadSimple />

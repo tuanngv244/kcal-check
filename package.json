@@ -8,6 +8,7 @@
     "check": "tsc -p client --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:browser": "node tests/browser.mjs",
+    "test:analytics": "node tests/analytics.mjs",
     "mascot": "node scripts/mascot.mjs",
     "dev:mini": "npm --prefix miniapp run dev --",
     "build:mini": "npm --prefix miniapp run build",

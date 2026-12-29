@@ -1,4 +1,5 @@
 "use client";
+import { track, trackClick } from "../lib/analytics";
 import { asset, miniApp } from "../lib/platform";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -82,6 +83,13 @@ export default function Home() {
 
   const bar = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
+  const searchEdited = useRef(false);
+  const initialQuantity = useRef(0);
+  function finishSearch() {
+    if (searchEdited.current && filter.trim())
+      track("food_search", { has_results: matches.length ? "yes" : "no" });
+    searchEdited.current = false;
+  }
   function measure() {
     const a = bar.current!;
     scrolled(a.scrollLeft > 4);
@@ -169,27 +177,39 @@ export default function Home() {
   );
   const sum = display(total(plate)),
     has = plate.some((e) => e.qty > 0);
-  function update(entry: Entry, pick = false) {
+  function update(
+    entry: Entry,
+    action: "add" | "increase" | "decrease" | "unit" | "manual",
+  ) {
     if (!valid(entry)) return;
     const next = plate.some((e) => e.id === entry.id)
       ? plate.map((e) => (e.id === entry.id ? entry : e))
       : [...plate, entry];
     if (total(next) < total(plate)) clear();
-    else respond(plate, next, pick);
+    else respond(plate, next, action === "add" || action === "increase");
     set(next);
+    if (action !== "add" && action !== "manual")
+      track("portion_change", { action });
+    return true;
   }
   function remove(id: string) {
+    track("food_remove");
     clear();
     set((old) => old.filter((e) => e.id !== id));
   }
-  function add(f: Food) {
+  function info(f: Food, source: "plate" | "card") {
+    track("food_info", { entry_point: source });
+    view(f);
+  }
+  function add(f: Food, source: "card" | "detail" | "wheel") {
     const old = plate.find((e) => e.id === f.id);
-    update(
+    const added = update(
       old
         ? { ...old, qty: old.qty + (units(f)[old.unit][0] === "g" ? 100 : 1) }
         : initial(f),
-      true,
+      "add",
     );
+    if (added) track("food_add", { entry_point: source });
   }
   const reset = () => {
     category("all");
@@ -239,7 +259,10 @@ export default function Home() {
             return (
               <div className="entry" key={e.id}>
                 <div className="row">
-                  <button className="entryName" onClick={() => view(f)}>
+                  <button
+                    className="entryName"
+                    onClick={() => info(f, "plate")}
+                  >
                     {f[l]}
                   </button>
                   <strong>{display(kcal(e))} kcal</strong>
@@ -257,7 +280,7 @@ export default function Home() {
                     onClick={() =>
                       e.qty <= step
                         ? remove(e.id)
-                        : update({ ...e, qty: e.qty - step })
+                        : update({ ...e, qty: e.qty - step }, "decrease")
                     }
                   >
                     <Minus weight="bold" />
@@ -270,13 +293,22 @@ export default function Home() {
                     value={e.qty || ""}
                     placeholder="0"
                     onChange={(ev) =>
-                      update({ ...e, qty: Number(ev.target.value) })
+                      update({ ...e, qty: Number(ev.target.value) }, "manual")
                     }
-                    onFocus={(ev) => ev.target.select()}
+                    onFocus={(ev) => {
+                      initialQuantity.current = e.qty;
+                      ev.target.select();
+                    }}
+                    onBlur={() => {
+                      if (e.qty !== initialQuantity.current)
+                        track("portion_change", { action: "manual" });
+                    }}
                   />
                   <button
                     aria-label={t("Tăng ", "Increase ") + f[l]}
-                    onClick={() => update({ ...e, qty: e.qty + step }, true)}
+                    onClick={() =>
+                      update({ ...e, qty: e.qty + step }, "increase")
+                    }
                   >
                     <Plus weight="bold" />
                   </button>
@@ -285,14 +317,17 @@ export default function Home() {
                     value={e.unit}
                     onChange={(ev) => {
                       const unit = Number(ev.target.value);
-                      update({
-                        ...e,
-                        unit,
-                        qty:
-                          opts[unit][0] === "g"
-                            ? Number(amount(e).toFixed(3))
-                            : 1,
-                      });
+                      update(
+                        {
+                          ...e,
+                          unit,
+                          qty:
+                            opts[unit][0] === "g"
+                              ? Number(amount(e).toFixed(3))
+                              : 1,
+                        },
+                        "unit",
+                      );
                     }}
                   >
                     {opts.map((o, i) => (
@@ -321,7 +356,7 @@ export default function Home() {
         <button
           className="primary"
           disabled={!has}
-          onClick={() => open("save")}
+          onClick={trackClick("save_meal", () => open("save"))}
         >
           <BookmarkSimple size={21} weight="bold" />
           {t("Lưu bữa ăn", "Save meal")}
@@ -330,7 +365,7 @@ export default function Home() {
           className="share"
           disabled={!has}
           aria-label={t("Chia sẻ", "Share")}
-          onClick={() => open("share")}
+          onClick={trackClick("share_meal", () => open("share"))}
         >
           <ShareNetwork size={22} weight="bold" />
         </button>
@@ -341,20 +376,23 @@ export default function Home() {
     <>
       <header>
         <div className="wrap row">
-          <button className="brand" onClick={reset}>
+          <button className="brand" onClick={trackClick("brand", reset)}>
             <span />
             Kalo
           </button>
           <nav>
-            <button className="current" onClick={reset}>
+            <button
+              className="current"
+              onClick={trackClick("calculator", reset)}
+            >
               <Calculator weight="fill" />
               {t("Tính kcal", "Calculator")}
             </button>
-            <button onClick={() => open("saved")}>
+            <button onClick={trackClick("saved", () => open("saved"))}>
               <BookmarkSimple />
               {t("Đã lưu", "Saved meals")}
             </button>
-            <button onClick={() => open("calendar")}>
+            <button onClick={trackClick("calendar", () => open("calendar"))}>
               <CalendarDots />
               {t("Lịch ăn", "Meal plan")}
             </button>
@@ -363,7 +401,10 @@ export default function Home() {
             {!miniApp && <InstallKalo l={l} />}
             <button
               className="sound"
-              onClick={toggle}
+              onClick={() => {
+                toggle();
+                track("sound_toggle", { sound_state: muted ? "on" : "off" });
+              }}
               title={
                 muted
                   ? t("Bật âm thanh", "Turn sound on")
@@ -380,7 +421,11 @@ export default function Home() {
             <button
               className="language"
               aria-label={t("Chuyển sang tiếng Anh", "Switch to Vietnamese")}
-              onClick={() => lang(l === "vi" ? "en" : "vi")}
+              onClick={() => {
+                const next = l === "vi" ? "en" : "vi";
+                lang(next);
+                track("language_change", { ui_language: next });
+              }}
             >
               <Globe />
               {l.toUpperCase()}
@@ -391,14 +436,14 @@ export default function Home() {
               aria-label={wheelTitle}
               title={wheelTitle}
               aria-haspopup="dialog"
-              onClick={() => showWheel(true)}
+              onClick={trackClick("wheel_open", () => showWheel(true))}
             >
               <span aria-hidden="true" />
             </button>
             <button
               className="primary login"
               aria-label={accountTitle}
-              onClick={() => open("profile")}
+              onClick={trackClick("account", () => open("profile"))}
             >
               <UserCircle />
               <span>{accountTitle}</span>
@@ -433,7 +478,13 @@ export default function Home() {
                 )}
                 aria-label={t("Tìm món", "Search foods")}
                 value={q}
+                onBlur={finishSearch}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                    finishSearch();
+                }}
                 onChange={(e) => {
+                  searchEdited.current = true;
                   search(e.target.value);
                   more(16);
                 }}
@@ -442,7 +493,7 @@ export default function Home() {
                 <button
                   className="icon"
                   aria-label={t("Xóa tìm kiếm", "Clear search")}
-                  onClick={() => search("")}
+                  onClick={trackClick("clear_search", () => search(""))}
                 >
                   <X />
                 </button>
@@ -479,6 +530,7 @@ export default function Home() {
                     aria-pressed={key === cat}
                     key={key}
                     onClick={(e) => {
+                      track("category_select", { category: key });
                       category(key);
                       more(16);
                       e.currentTarget.scrollIntoView({
@@ -526,7 +578,7 @@ export default function Home() {
                   <article key={f.id} className={selected ? "selected" : ""}>
                     <button
                       className="dish"
-                      onClick={() => add(f)}
+                      onClick={() => add(f, "card")}
                       aria-label={t("Thêm ", "Add ") + f[l]}
                     >
                       <div className="image">
@@ -549,13 +601,16 @@ export default function Home() {
                       className="heart"
                       aria-pressed={liked}
                       aria-label={t("Yêu thích ", "Favorite ") + f[l]}
-                      onClick={() =>
+                      onClick={() => {
+                        track("favorite_change", {
+                          action: liked ? "remove" : "add",
+                        });
                         star(
                           liked
                             ? fav.filter((id) => id !== f.id)
                             : [...fav, f.id],
-                        )
-                      }
+                        );
+                      }}
                     >
                       <Heart weight={liked ? "fill" : "bold"} />
                     </button>
@@ -563,7 +618,7 @@ export default function Home() {
                       className="info"
                       title={t("Xem nguồn và khẩu phần", "Source and portions")}
                       aria-label={t("Nguồn ", "Source ") + f[l]}
-                      onClick={() => view(f)}
+                      onClick={() => info(f, "card")}
                     >
                       <Info />
                     </button>
@@ -587,7 +642,10 @@ export default function Home() {
               </div>
             ) : (
               limit < matches.length && (
-                <button className="more" onClick={() => more(limit + 16)}>
+                <button
+                  className="more"
+                  onClick={trackClick("show_more", () => more(limit + 16))}
+                >
                   {t("Xem thêm", "Show more")}
                   <CaretDown />
                 </button>
@@ -602,7 +660,10 @@ export default function Home() {
             "Năng lượng chỉ mang tính tham khảo.",
             "Energy values are estimates.",
           )}{" "}
-          <button className="text" onClick={() => open("privacy")}>
+          <button
+            className="text"
+            onClick={trackClick("privacy", () => open("privacy"))}
+          >
             {t("Quyền riêng tư", "Privacy")}
           </button>
         </footer>
@@ -613,7 +674,10 @@ export default function Home() {
           {speech}
         </div>
       )}
-      <button className="mobileBar primary" onClick={() => show(true)}>
+      <button
+        className="mobileBar primary"
+        onClick={trackClick("plate", () => show(true))}
+      >
         <ForkKnife />
         {plate.length} {t("món", "items")}
         <b>{sum} kcal</b>
@@ -627,7 +691,7 @@ export default function Home() {
           selection={wheel}
           save={setWheel}
           close={() => showWheel(false)}
-          add={add}
+          add={(food) => add(food, "wheel")}
         />
       )}
       {sheet && (
@@ -651,6 +715,7 @@ export default function Home() {
           {!miniApp && !offline && (
             <a
               className="text"
+              onClick={() => track("ui_click", { control: "food_details" })}
               href={"/food/" + detail.id + "?lang=" + l}
               target="_blank"
             >
@@ -660,7 +725,7 @@ export default function Home() {
           <button
             className="primary wide"
             onClick={() => {
-              add(detail);
+              add(detail, "detail");
               view(undefined);
             }}
           >

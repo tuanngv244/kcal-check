@@ -1,4 +1,5 @@
 import { asset, miniApp } from "../lib/platform";
+import { track, trackClick } from "../lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowClockwise,
@@ -78,6 +79,9 @@ export function FoodWheel({
           selection={selection}
           save={(ids) => {
             save(ids);
+            track("wheel_config", {
+              wheel_mode: ids.length ? "custom" : "daily",
+            });
             edit(false);
           }}
           cancel={() => edit(false)}
@@ -138,6 +142,7 @@ function SpinGame({
     failShare(false);
     const disk = rotor.current;
     if (!disk || spinning) return;
+    track("wheel_spin", { wheel_mode: custom ? "custom" : "daily" });
     const target = Math.floor(Math.random() * items.length);
     setWinner(target);
     const reduced = window.matchMedia(
@@ -175,7 +180,11 @@ function SpinGame({
             ? t("món tự chọn", "custom foods")
             : t("món hôm nay", "foods today")}
         </span>
-        <button className="text" disabled={spinning} onClick={edit}>
+        <button
+          className="text"
+          disabled={spinning}
+          onClick={trackClick("wheel_customize", edit)}
+        >
           <PencilSimple weight="bold" />
           {t("Tự chọn món", "Customize")}
         </button>

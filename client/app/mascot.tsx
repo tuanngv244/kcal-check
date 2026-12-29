@@ -1,4 +1,5 @@
 import { asset } from "../lib/platform";
+import { track } from "../lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import type { Reaction } from "../lib/scene";
 
@@ -38,6 +39,7 @@ export function Mascot({ reaction }: { reaction: Reaction }) {
       )}
       <canvas
         className="mascot"
+        onClick={() => track("ui_click", { control: "mascot" })}
         ref={surface}
         style={{ visibility: visible ? "visible" : "hidden" }}
       />

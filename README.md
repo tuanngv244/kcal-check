@@ -83,10 +83,30 @@ Nhấn biểu tượng vòng quay cạnh nút tài khoản để chơi ngay, k�
 
 Trong **Tự chọn món**, tìm từ 2 đến 10 món trong toàn bộ danh mục hoặc dùng **Lấy 10 món hôm nay** để chỉnh danh sách gợi ý. Nhấn **Áp dụng** để lưu trên trình duyệt này. Để quay về chế độ tự đổi mỗi ngày, chọn **Bỏ chọn tất cả** rồi **Dùng mặc định**.
 
+## Google Analytics 4
+
+Bản web production tải thẻ `GTM-5F9F42V9` trên `ans-game.fun` và `www.ans-game.fun`. Thẻ đã kết nối với luồng Kalo `G-6DV4M6KW88`. Tránh cài thêm thẻ cho cùng luồng để không đếm trùng lượt xem. Mini App và localhost không tải thẻ. Kalo bỏ qua tương tác khi thiết bị ngoại tuyến.
+
+| Thao tác | Sự kiện | Cách đọc |
+| --- | --- | --- |
+| Bấm nút | `ui_click` | `control` phân biệt các nút như `account`, `calendar`, `wheel_open`, `mascot`, `save_meal`, `share_meal` |
+| Tìm và xem món | `food_search`, `category_select`, `food_info`, `favorite_change` | `has_results` cho biết có kết quả hay không khi nhấn Enter hoặc rời ô tìm kiếm. `category` là mã nhóm món |
+| Chỉnh đĩa | `food_add`, `portion_change`, `food_remove`, `plate_clear` | `entry_point` của `food_add` cho biết nguồn thêm món là `card`, `detail` hay `wheel`. `action` phân biệt cách chỉnh khẩu phần |
+| Vòng quay | `wheel_config`, `wheel_spin` | `wheel_mode` là `daily` hoặc `custom` |
+| Tài khoản | `sign_up`, `login`, `logout` | Chỉ ghi nhận khi máy chủ trả thành công |
+| Bữa ăn | `meal_save`, `meal_completion`, `meal_reuse`, `meal_remove`, `meal_image_download` | So sánh lượt bấm `save_meal` với sự kiện lưu thành công `meal_save`. `scheduled` cho biết người dùng có thêm bữa vào lịch hay không |
+| Tuỳ chọn | `sound_toggle`, `language_change` | Trạng thái mới nằm trong `sound_state` và `ui_language` |
+| Cài PWA | `pwa_install_click`, `pwa_link_copy`, `pwa_installed` | `method` phân biệt hộp thoại cài đặt và hướng dẫn. Chỉ ghi nhận cài đặt khi trình duyệt phát `appinstalled` |
+
+Xem số lượt theo tên sự kiện trong **Báo cáo → Thời gian thực**. Để phân tích từng nút, vào **Quản trị → Hiển thị dữ liệu → Định nghĩa tuỳ chỉnh** và [tạo phương diện phạm vi Sự kiện](https://support.google.com/analytics/answer/14239696?hl=vi) cho thông số `control`. Làm tương tự với `entry_point` và `wheel_mode` để so sánh nguồn thêm món và chế độ quay.
+
+Danh sách tham số trong [analytics.ts](client/lib/analytics.ts) chỉ dùng các giá trị định sẵn. Các sự kiện tương tác không gửi thông tin đăng nhập, nội dung tìm kiếm, tên món, khẩu phần hay số kcal.
+
 ## Kiểm tra
 
 - `npm test` chạy kiểm thử dữ liệu, phép tính, tìm kiếm, mô hình GLB và các mốc phản hồi.
 - `npm run check` kiểm tra TypeScript.
+- `npm run test:analytics` kiểm tra sự kiện trên bản production chạy cục bộ (đặt `URL` nếu dùng cổng khác 3190). Chrome chặn yêu cầu gửi ra ngoài. Đặt `KALO_GTM_JS` trỏ tới bản sao cục bộ của thẻ GTM để kiểm tra thêm mã đo lường và tham số trong yêu cầu GA4.
 - `npm run test:browser` dùng Google Chrome trên máy, mặc định truy cập localhost cổng 3190. Có thể đặt `URL` để chọn máy chủ thử nghiệm khác. Bài kiểm thử tạo tài khoản tạm và xóa sau khi hoàn tất.
 - `node tests/preview.mjs` chụp bố cục ở ba kích thước màn hình trên macOS.
 

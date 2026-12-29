@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { track } from "../lib/analytics";
 import {
   DownloadSimple,
   Share,
@@ -34,6 +35,7 @@ export function InstallKalo({ l }: { l: Lang }) {
       setPrompt(event as InstallPrompt);
     };
     const complete = () => {
+      track("pwa_installed");
       setInstalled(true);
       setPrompt(undefined);
       setHelp(false);
@@ -59,6 +61,7 @@ export function InstallKalo({ l }: { l: Lang }) {
   }, []);
   if (installed) return null;
   async function install() {
+    track("pwa_install_click", { method: prompt ? "prompt" : "guide" });
     copy(false);
     if (prompt) {
       setPrompt(undefined);
@@ -134,6 +137,7 @@ export function InstallKalo({ l }: { l: Lang }) {
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(location.origin + "/");
+                    track("pwa_link_copy");
                     copy(true);
                   } catch {
                     window.prompt(
