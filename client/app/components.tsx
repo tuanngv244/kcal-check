@@ -1,4 +1,5 @@
 "use client";
+import { asset, miniApp } from "../lib/platform";
 import { useEffect, useRef, type ReactNode } from "react";
 import { X, ArrowSquareOut } from "@phosphor-icons/react";
 import { type Food, type Lang, recipe, sourceUrl } from "../lib/food";
@@ -20,7 +21,7 @@ export function Picture({ food }: { food: Pick<Food, "id"> }) {
   return (
     <img
       className="photo"
-      src={"/food/" + food.id + ".webp"}
+      src={asset("/food/" + food.id + ".webp")}
       loading="lazy"
       decoding="async"
       width={128}
@@ -35,10 +36,16 @@ export function Source({ food: f, l }: { food: Food; l: Lang }) {
   return (
     <section className="source">
       <h3>{vi ? "Nguồn dinh dưỡng" : "Nutrition source"}</h3>
-      <a href={sourceUrl(f)} rel="noreferrer" target="_blank">
-        {recipe(f) ? f.source : "USDA SR Legacy 04/2018 · " + f.id}{" "}
-        <ArrowSquareOut />
-      </a>
+      {miniApp ? (
+        <strong>
+          {recipe(f) ? f.source : "USDA SR Legacy 04/2018 · " + f.id}
+        </strong>
+      ) : (
+        <a href={sourceUrl(f)} rel="noreferrer" target="_blank">
+          {recipe(f) ? f.source : "USDA SR Legacy 04/2018 · " + f.id}{" "}
+          <ArrowSquareOut />
+        </a>
+      )}
       <p>
         {recipe(f)
           ? vi

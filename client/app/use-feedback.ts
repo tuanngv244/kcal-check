@@ -1,3 +1,4 @@
+import { asset, miniApp } from "../lib/platform";
 import { useEffect, useRef, useState } from "react";
 import { crossing } from "../lib/comments";
 import type { Entry, Lang } from "../lib/food";
@@ -27,7 +28,7 @@ export function useFeedback(l: Lang) {
     react((r) => ({ ...r, speaking: false }));
   }
   useEffect(() => {
-    const clip = new Audio("/audio/pop.mp3");
+    const clip = new Audio(asset("/audio/pop.mp3"));
     clip.preload = "auto";
     clip.volume = 0.46;
     pop.current = clip;
@@ -67,7 +68,7 @@ export function useFeedback(l: Lang) {
     clear();
     say(line);
     dismiss.current = window.setTimeout(clear, 5100);
-    if (muted) return;
+    if (muted || miniApp) return;
     const clip = new Audio("/audio/voice/" + l + "-" + line.kcal + ".mp3");
     voice.current = clip;
     clip.volume = 0.82;

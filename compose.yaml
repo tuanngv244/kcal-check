@@ -19,6 +19,7 @@ services:
 
   app:
     build: .
+    image: ${KALO_IMAGE:-kalo-app:current}
     init: true
     restart: unless-stopped
     depends_on:
@@ -27,8 +28,11 @@ services:
     environment:
       DATABASE_URL: postgresql://kalo:${KALO_DB_PASSWORD:?Run deploy.sh first}@db:5432/kalo
       KALO_ADMIN_ID: ${KALO_ADMIN_ID:-}
+      ZALO_APP_ID: ${ZALO_APP_ID:-}
+      ZALO_SECRET_KEY: ${ZALO_SECRET_KEY:-}
+      KALO_PUBLIC_ORIGIN: https://ans-game.fun
     ports:
-      - "${KALO_BIND:-0.0.0.0}:${KALO_PORT:-3190}:3000"
+      - "${KALO_BIND:-127.0.0.1}:${KALO_PORT:-5454}:3000"
     healthcheck:
       test:
         - CMD

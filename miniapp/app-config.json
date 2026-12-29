@@ -1,0 +1,15 @@
+{
+  "app": {
+    "title": "Kalo",
+    "headerTitle": "Kalo",
+    "headerColor": "#fdfaf5",
+    "textColor": "black",
+    "leftButton": "back",
+    "statusBar": "normal",
+    "actionBarHidden": false
+  },
+  "debug": false,
+  "listCSS": ["assets/kalo.css"],
+  "listSyncJS": ["assets/kalo.module.js"],
+  "listAsyncJS": []
+}

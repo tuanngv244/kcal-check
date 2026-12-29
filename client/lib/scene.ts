@@ -1,3 +1,4 @@
+import { asset } from "./platform";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Mood } from "./comments";
@@ -136,7 +137,7 @@ export function mountKalo(
     geos.forEach((g) => g.dispose());
   }
   new GLTFLoader().load(
-    "/kalo.glb",
+    asset("/kalo.glb"),
     (gltf) => {
       const root = gltf.scene;
       if (gone) {

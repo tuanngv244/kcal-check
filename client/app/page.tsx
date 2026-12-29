@@ -1,4 +1,5 @@
 "use client";
+import { asset, miniApp } from "../lib/platform";
 import { useState, useEffect, useRef } from "react";
 import {
   Calculator,
@@ -70,7 +71,7 @@ export default function Home() {
     [sheet, show] = useState(false),
     [panel, open] = useState<Panel>("");
   const [account, login] = useState<{
-    email: string;
+    email: string | null;
     admin: boolean;
     meals: Meal[];
   }>();
@@ -86,7 +87,9 @@ export default function Home() {
   }
   useEffect(() => {
     try {
-      const s = JSON.parse(localStorage.getItem("kalo1") || "{}");
+      const s = JSON.parse(
+        (miniApp?.storage ?? localStorage).getItem("kalo1") || "{}",
+      );
       if (s.l === "en") lang("en");
       if (Array.isArray(s.plate) && s.plate.every(valid)) set(s.plate);
       if (Array.isArray(s.fav)) star(s.fav);
@@ -95,12 +98,13 @@ export default function Home() {
         mute(true);
     } catch {}
     init(true);
-    fetch("/api/account")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((a) => {
-        if (a?.email) login(a);
-      })
-      .catch(() => {});
+    if (!miniApp)
+      fetch("/api/account")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((a) => {
+          if (a?.email) login(a);
+        })
+        .catch(() => {});
     const key = (e: KeyboardEvent) => {
       if (
         e.key === "/" &&
@@ -123,7 +127,7 @@ export default function Home() {
       document.documentElement.lang = l;
       measure();
       try {
-        localStorage.setItem(
+        (miniApp?.storage ?? localStorage).setItem(
           "kalo1",
           JSON.stringify({ plate, l, fav, muted, wheel }),
         );
@@ -193,7 +197,7 @@ export default function Home() {
       </div>
       {!plate.length ? (
         <div className="empty">
-          <img src="/plate.webp" alt="" />
+          <img src={asset("/plate.webp")} alt="" />
           <h3>{t("Đĩa còn trống", "Your plate is empty")}</h3>
           <p>
             {t("Nhấn dấu ", "Tap ")}
@@ -456,7 +460,7 @@ export default function Home() {
                       <img
                         alt=""
                         className="photo"
-                        src="/favorite.webp"
+                        src={asset("/favorite.webp")}
                         width={24}
                         height={24}
                       />
@@ -571,7 +575,7 @@ export default function Home() {
       </main>
       {speech && !sheet && (
         <div className="speech" role="status">
-          <img src="/kalo.webp" alt="Kalo" />
+          <img src={asset("/kalo.webp")} alt="Kalo" />
           {speech}
         </div>
       )}
@@ -610,13 +614,15 @@ export default function Home() {
             <Picture food={detail} />
           </div>
           <Source l={l} food={detail} />
-          <a
-            className="text"
-            href={"/food/" + detail.id + "?lang=" + l}
-            target="_blank"
-          >
-            {t("Trang chi tiết món", "Food details")}
-          </a>
+          {!miniApp && (
+            <a
+              className="text"
+              href={"/food/" + detail.id + "?lang=" + l}
+              target="_blank"
+            >
+              {t("Trang chi tiết món", "Food details")}
+            </a>
+          )}
           <button
             className="primary wide"
             onClick={() => {

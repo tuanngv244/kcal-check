@@ -1,3 +1,4 @@
+import { miniApp } from "../lib/platform";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   CaretLeft,
@@ -27,7 +28,7 @@ import { dateInZone, mealStreak } from "../lib/streak";
 import { Modal, Source } from "./components";
 
 type User = {
-  email: string;
+  email: string | null;
   admin: boolean;
   meals: Meal[];
   reviews?: { food: string; accepted: boolean }[];
@@ -124,35 +125,49 @@ export default function Account({
     wait(true);
     error("");
     try {
-      const res = await fetch("/api/account", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action, ...fields }),
-      });
+      const res = miniApp
+        ? await miniApp.request(action, fields)
+        : await fetch("/api/account", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ action, ...fields }),
+          });
       if (!res.ok) {
         if (res.status === 401 && account) login(undefined);
         error(
-          res.status === 429
-            ? t("Thử lại sau 10 phút nhé.", "Try again in 10 minutes.")
-            : res.status === 409
-              ? t("Email đã được sử dụng.", "Email is already in use.")
-              : res.status === 401
-                ? t(
-                    "Hãy kiểm tra email và mật khẩu hoặc đăng nhập lại.",
-                    "Check your credentials or sign in again.",
-                  )
-                : t(
-                    "Không thể lưu thay đổi. Kiểm tra thông tin và thử lại.",
-                    "Could not save changes. Check your input and try again.",
-                  ),
+          miniApp
+            ? t(
+                "Chưa thể đồng bộ với Zalo. Hãy thử đăng nhập lại.",
+                "Could not sync. Please sign in again in Zalo.",
+              )
+            : res.status === 429
+              ? t("Thử lại sau 10 phút nhé.", "Try again in 10 minutes.")
+              : res.status === 409
+                ? t("Email đã được sử dụng.", "Email is already in use.")
+                : res.status === 401
+                  ? t(
+                      "Hãy kiểm tra email và mật khẩu hoặc đăng nhập lại.",
+                      "Check your credentials or sign in again.",
+                    )
+                  : t(
+                      "Không thể lưu thay đổi. Kiểm tra thông tin và thử lại.",
+                      "Could not save changes. Check your input and try again.",
+                    ),
         );
         return;
       }
       const user = await res.json();
-      login(user.email ? user : undefined);
+      login(user.email || user.zalo ? user : undefined);
       if (next !== undefined) go(next);
     } catch {
-      error(t("Không thể kết nối máy chủ.", "Could not reach the server."));
+      error(
+        miniApp
+          ? t(
+              "Hãy mở Kalo trong ứng dụng Zalo và kiểm tra kết nối.",
+              "Open Kalo in Zalo and check your connection.",
+            )
+          : t("Không thể kết nối máy chủ.", "Could not reach the server."),
+      );
     } finally {
       wait(false);
     }
@@ -211,7 +226,23 @@ export default function Account({
   }
   return (
     <Modal l={l} title={title} close={() => go("")}>
-      {auth ? (
+      {auth && miniApp ? (
+        <>
+          <p>
+            {t(
+              "Dùng mã định danh Zalo để lưu bữa ăn và lịch của bạn. Dữ liệu này tách riêng với tài khoản email trên web.",
+              "Use your Zalo ID to save meals and plans separately from your web account.",
+            )}
+          </p>
+          <button
+            className="primary wide"
+            disabled={busy}
+            onClick={() => send("zalo", {}, panel === "profile" ? "" : panel)}
+          >
+            {t("Đăng nhập bằng Zalo", "Sign in with Zalo")}
+          </button>
+        </>
+      ) : auth ? (
         <form onSubmit={submit}>
           {panel !== "profile" && (
             <p>
@@ -264,35 +295,52 @@ export default function Account({
         <>
           {panel === "privacy" && (
             <>
-              <p>
-                {t(
-                  "Đĩa, món yêu thích, danh sách vòng quay, ngôn ngữ và tùy chọn âm thanh được lưu trong trình duyệt này, kể cả sau khi đăng xuất.",
-                  "Your plate, favorites, wheel choices, language and audio preference stay in this browser, including after sign-out.",
-                )}
-              </p>
-              <p>
-                {t(
-                  "Kalo dùng cookie để duy trì đăng nhập. Tài khoản lưu email, mật khẩu đã băm, bữa ăn bạn chọn lưu và lịch ăn. Bạn có thể xóa tài khoản trong phần Tài khoản.",
-                  "Kalo uses a session cookie and stores your email, password hash, saved meals and schedule. Delete your account under Account.",
-                )}
-              </p>
+              {miniApp ? (
+                <p>
+                  {t(
+                    "Đĩa, món yêu thích và tùy chọn được lưu trên thiết bị, kể cả khi đăng xuất. Khi bạn đăng nhập, Kalo lưu mã định danh Zalo, bữa ăn đã lưu và lịch trên máy chủ. Bạn có thể xóa tài khoản Kalo trong phần Tài khoản.",
+                    "Local choices stay on this device after sign-out. Kalo stores your Zalo ID, saved meals and plans on the server. Delete your Kalo profile under Account.",
+                  )}
+                </p>
+              ) : (
+                <>
+                  <p>
+                    {t(
+                      "Đĩa, món yêu thích, danh sách vòng quay, ngôn ngữ và tùy chọn âm thanh được lưu trong trình duyệt này, kể cả sau khi đăng xuất.",
+                      "Your plate, favorites, wheel choices, language and audio preference stay in this browser, including after sign-out.",
+                    )}
+                  </p>
+                  <p>
+                    {t(
+                      "Kalo dùng cookie để duy trì đăng nhập. Tài khoản lưu email, mật khẩu đã băm, bữa ăn bạn chọn lưu và lịch ăn. Bạn có thể xóa tài khoản trong phần Tài khoản.",
+                      "Kalo uses a session cookie and stores your email, password hash, saved meals and schedule. Delete your account under Account.",
+                    )}
+                  </p>
+                </>
+              )}
               <button
                 className="text"
                 onClick={() => {
-                  localStorage.removeItem("kalo1");
+                  (miniApp?.storage ?? localStorage).removeItem("kalo1");
                   location.reload();
                 }}
               >
-                {t(
-                  "Xóa dữ liệu trên trình duyệt này",
-                  "Clear browser data for Kalo",
-                )}
+                {miniApp
+                  ? t("Xóa dữ liệu Kalo trên thiết bị", "Clear local Kalo data")
+                  : t(
+                      "Xóa dữ liệu trên trình duyệt này",
+                      "Clear browser data for Kalo",
+                    )}
               </button>
             </>
           )}
           {panel === "profile" && (
             <>
-              <p>{account?.email}</p>
+              <p>
+                {miniApp
+                  ? t("Tài khoản Kalo qua Zalo", "Kalo via Zalo")
+                  : account?.email}
+              </p>
               <button
                 className="primary wide"
                 disabled={busy}
@@ -347,22 +395,48 @@ export default function Account({
             <>
               <p>{items.map((e) => lookup.get(e.id)![l]).join(" · ")}</p>
               <h2>{display(total(items))} kcal</h2>
-              <button
-                className="primary wide"
-                onClick={() =>
-                  download(items, l).catch(() =>
-                    error(
-                      t(
-                        "Không thể tạo ảnh. Hãy thử với ít món hơn.",
-                        "Could not create an image. Try fewer items.",
+              {miniApp ? (
+                <button
+                  className="primary wide"
+                  onClick={() =>
+                    miniApp
+                      ?.share(
+                        "Kalo · " +
+                          items.map((e) => lookup.get(e.id)![l]).join(", ") +
+                          " · " +
+                          display(total(items)) +
+                          " kcal",
+                      )
+                      .catch(() =>
+                        error(
+                          t(
+                            "Chưa thể chia sẻ. Hãy mở Kalo trong Zalo.",
+                            "Open Kalo in Zalo to share.",
+                          ),
+                        ),
+                      )
+                  }
+                >
+                  {t("Chia sẻ qua Zalo", "Share via Zalo")}
+                </button>
+              ) : (
+                <button
+                  className="primary wide"
+                  onClick={() =>
+                    download(items, l).catch(() =>
+                      error(
+                        t(
+                          "Không thể tạo ảnh. Hãy thử với ít món hơn.",
+                          "Could not create an image. Try fewer items.",
+                        ),
                       ),
-                    ),
-                  )
-                }
-              >
-                <DownloadSimple />
-                {t("Tải ảnh để chia sẻ", "Download share image")}
-              </button>
+                    )
+                  }
+                >
+                  <DownloadSimple />
+                  {t("Tải ảnh để chia sẻ", "Download share image")}
+                </button>
+              )}
             </>
           )}
           {panel === "save" && (

@@ -1,3 +1,4 @@
+import { asset, miniApp } from "../lib/platform";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowClockwise,
@@ -117,6 +118,7 @@ function SpinGame({
   choose: (food: Food) => void;
 }) {
   const t = (vi: string, en: string) => (l === "vi" ? vi : en);
+  const [shareFailed, failShare] = useState(false);
   const rotor = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   useEffect(() => () => audio.current?.pause(), []);
@@ -133,6 +135,7 @@ function SpinGame({
     return color + " " + i * step + "deg " + (i + 1) * step + "deg";
   });
   function turn() {
+    failShare(false);
     const disk = rotor.current;
     if (!disk || spinning) return;
     const target = Math.floor(Math.random() * items.length);
@@ -143,7 +146,9 @@ function SpinGame({
     audio.current?.pause();
     if (!muted) {
       // The full clip includes the win cue at 3.5s so both sounds use one user gesture.
-      const clip = new Audio(reduced ? "/audio/win.mp3" : "/audio/wheel.mp3");
+      const clip = new Audio(
+        asset(reduced ? "/audio/win.mp3" : "/audio/wheel.mp3"),
+      );
       audio.current = clip;
       clip.volume = 0.65;
       void clip.play().catch(() => {});
@@ -198,7 +203,7 @@ function SpinGame({
                     style={{ transform: "rotate(" + (i - 0.5) * step + "deg)" }}
                   />
                   <img
-                    src={"/food/" + food.id + ".webp"}
+                    src={asset("/food/" + food.id + ".webp")}
                     title={food[l]}
                     alt={food[l]}
                     style={{
@@ -245,6 +250,33 @@ function SpinGame({
           </button>
         )}
       </div>
+      {result && miniApp && (
+        <button
+          className="text wide"
+          onClick={() => {
+            failShare(false);
+            void miniApp
+              ?.share(
+                t("Kalo chọn món ", "Kalo picked ") +
+                  result[l] +
+                  " · " +
+                  display(kcal(initial(result))) +
+                  " kcal",
+              )
+              .catch(() => failShare(true));
+          }}
+        >
+          {t("Chia sẻ món qua Zalo", "Share pick via Zalo")}
+        </button>
+      )}
+      {result && shareFailed && (
+        <p role="alert">
+          {t(
+            "Hãy mở Kalo trong Zalo để chia sẻ.",
+            "Open Kalo in Zalo to share.",
+          )}
+        </p>
+      )}
     </div>
   );
 }

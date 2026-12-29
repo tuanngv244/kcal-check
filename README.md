@@ -15,19 +15,39 @@ Mở [Kalo](http://127.0.0.1:3190). Nếu không đặt biến môi trường `D
 
 Với máy chủ PostgreSQL riêng, đặt `DATABASE_URL` trong môi trường shell trước khi chạy. Dùng cơ sở dữ liệu dành riêng cho Kalo. Trình khởi chạy thực thi `server/schema.sql` và đồng bộ danh mục mỗi lần khởi động. Các lệnh cho bản production là `npm run build` và `npm start`.
 
-## Triển khai trên VPS bằng Docker
+## Thay Tu Tiên trên https://ans-game.fun
 
-Chép mã nguồn lên VPS có Docker Engine đang chạy và Docker Compose v2 hỗ trợ `--wait-timeout`. Trong thư mục chứa `deploy.sh`, chạy
+Chép source Kalo lên VPS Linux. Có thể dùng thư mục mới hoặc ghi đè thư mục source cũ, kể cả khi công cụ chép tệp bỏ qua `.dockerignore`. Giữ nguyên `/opt/cuukhe-runtime` để có thể mở lại game. Trong thư mục có `deploy.sh` của Kalo, chạy
 
 ```sh
 sudo bash deploy.sh
 ```
 
-Mở `http://<IP-VPS>:3190` nếu cổng này được phép truy cập. Container `app` phục vụ cả giao diện Next.js và API. Container `db` chạy PostgreSQL 16 trong mạng Docker riêng. Lần đầu chạy, script tạo `.env.deploy` với mật khẩu ngẫu nhiên. Kalo tạo bảng và đồng bộ danh mục khi khởi động. Script chỉ báo thành công khi trang chủ và API kết nối cơ sở dữ liệu đều phản hồi.
+Lệnh này dùng Docker Engine, Docker Compose v2 có `--wait-timeout`, `tar`, `gzip`, `flock` và `curl`. Nginx và HTTPS của Tu Tiên tiếp tục chuyển tiếp `ans-game.fun` tới `127.0.0.1:5454`. Nginx cần giữ `Host $host` cho các yêu cầu đăng nhập và lưu bữa. Kalo đặt cookie Secure khi triển khai trên domain này, kể cả khi Nginx cũ thiếu header `X-Forwarded-Proto`.
 
-- Khi cập nhật, giữ lại `.env.deploy`, chép mã nguồn mới và chạy lại cùng lệnh. Dữ liệu nằm trong volume `kalo_pgdata`. Sao lưu cơ sở dữ liệu và giữ bản sao riêng của `.env.deploy`. Tránh dùng `docker compose down -v` vì tùy chọn này xóa volume.
-- Để đổi cổng, sửa `KALO_PORT` trong `.env.deploy` rồi chạy lại. Nếu VPS đã có Nginx hoặc Caddy chạy trên máy chủ, đặt `KALO_BIND=127.0.0.1`, chuyển tiếp tới `http://127.0.0.1:3190` và giữ nguyên header `Host` cùng giao thức gốc qua `X-Forwarded-Proto`. Mặc định ứng dụng nghe HTTP trên mọi địa chỉ IPv4. Cấu hình HTTPS trước khi cho người dùng đăng nhập qua Internet.
-- Xem trạng thái bằng `sudo docker compose --env-file .env.deploy ps` và xem nhật ký bằng `sudo docker compose --env-file .env.deploy logs --tail=80`.
+1. Script kiểm tra cổng 5454 rồi chỉ đóng gói các tệp cần cho Kalo vào Docker. Các thư mục game cũ như `apps`, `art`, `.local` và tệp `.env*` được bỏ qua. Kalo chạy thử trên cổng nội bộ tạm với PostgreSQL của Kalo. Dịch vụ lạ trên cổng 5454 sẽ khiến script dừng.
+2. Sau khi bản thử đạt, script dừng container `cuukhe/game` đã xác minh qua `/opt/cuukhe-runtime/compose.yaml`. Cả game và CMS trên cổng 5089 sẽ dừng. Container, cấu hình cũ và volume `cuukhe_world` vẫn còn. Tài khoản game không chuyển sang Kalo.
+3. Kalo phục vụ giao diện và API trên cổng 5454 chỉ ở loopback. Script kiểm tra `/health`, `/` và `/api/account` cả nội bộ lẫn qua HTTPS. Nếu kiểm tra thất bại, script thử mở lại game hoặc bản Kalo trước với image và cấu hình Compose đã lưu. Bản thử có đồng bộ danh mục và khởi tạo bảng. Khôi phục ứng dụng không hoàn tác thay đổi trong PostgreSQL.
+
+Cập nhật source và chạy lại cùng lệnh khi có phiên bản mới. Cấu hình nằm tại `/opt/kalo-runtime`. Lần đầu script nhập `.env.deploy` cũ nếu có trong source, hoặc tạo mật khẩu khi chưa có volume. Nếu đã triển khai Kalo trước đây, giữ đúng file mật khẩu cũ. Sao lưu riêng `/opt/kalo-runtime/.env.deploy` và cơ sở dữ liệu trong `kalo_pgdata`.
+
+### Kiểm tra và khôi phục
+
+```sh
+bash deploy.sh --check
+bash deploy.sh --diagnose
+sudo docker compose --env-file /opt/kalo-runtime/.env.deploy -f /opt/kalo-runtime/compose.yaml ps
+sudo docker compose --env-file /opt/kalo-runtime/.env.deploy -f /opt/kalo-runtime/compose.yaml logs --tail=80 app
+```
+
+`--check` kiểm tra source và cú pháp Compose trước khi triển khai. `--diagnose` kiểm tra Kalo đang chạy mà không đổi dịch vụ. Nếu cổng nội bộ hoạt động nhưng HTTPS lỗi, kiểm tra cấu hình Nginx, DNS, chứng chỉ và quy tắc Cloudflare cho VPS.
+
+Để chủ động chuyển lại Tu Tiên sau khi Kalo đã lên thành công, kiểm tra container game cũ còn trong `/opt/cuukhe-runtime/compose.yaml` rồi chạy
+
+```sh
+sudo docker compose --env-file /opt/kalo-runtime/.env.deploy -f /opt/kalo-runtime/compose.yaml stop app &&
+sudo docker compose --env-file /dev/null -p cuukhe -f /opt/cuukhe-runtime/compose.yaml start game
+```
 
 ## Kalo 3D và âm thanh
 
@@ -68,3 +88,25 @@ Trong **Tự chọn món**, tìm từ 2 đến 10 món trong toàn bộ danh m�
 ## Trước khi mở công khai
 
 Đây là bản thử nghiệm cục bộ. Cần rà soát thủ công bản dịch, quy cách khẩu phần và quyền dùng dữ liệu, kiểm tra quyền riêng tư, khả năng tiếp cận và tên thương hiệu. Đăng nhập hiện dùng email và mật khẩu, chưa gửi email xác minh, đặt lại mật khẩu hay hỗ trợ OAuth. Trước khi vận hành thực tế cần cấu hình HTTPS, giới hạn lưu lượng, sao lưu và chính sách xóa dữ liệu.
+
+## Zalo Mini App
+
+Mở [sổ tay Kalo trên Zalo](docs/zalo/index.html) bằng trình duyệt để xem hướng dẫn, mẫu mô tả và hồ sơ xác thực. Từ thư mục gốc, dùng Node 22.12+ hoặc 20.18 và npm.
+
+```sh
+npm ci
+npm ci --prefix miniapp
+npm run dev:mini
+```
+
+Vite dùng chung mã React, dữ liệu, mô hình 3D và hình ảnh với website. Bản localhost dùng bộ nhớ trình duyệt. Trên điện thoại, Kalo dùng Native Storage và mở bảng chia sẻ Zalo cho đĩa hoặc món trúng vòng quay. Bản Mini App dùng lời trêu bằng chữ ở 20 mốc, giữ hiệu ứng chọn món và quay, loại các bản thu có từ tục khỏi gói. Chạy `npm run build:mini` rồi `npm run test:mini` để kiểm tra bản đóng gói và sổ tay bằng Chrome.
+
+### Cấu hình đăng nhập
+
+* Thêm `ZALO_APP_ID` và `ZALO_SECRET_KEY` của ứng dụng cha vào **/opt/kalo-runtime/.env.deploy** trên VPS, giữ nguyên các biến PostgreSQL. Nếu VPS chưa cài Kalo, chạy `sudo bash deploy.sh` để khởi tạo trước. Chạy lại lệnh đó sau khi cập nhật biến. Không đưa khóa vào thư mục miniapp, biến VITE_, Dockerfile hoặc Git.
+* Mini App gọi `https://ans-game.fun/api/zalo` từ `https://h5.zdn.vn`. Máy chủ xác minh access token với Zalo Graph và chỉ yêu cầu ID. Nếu thiếu khóa, API trả 503 và website tiếp tục hoạt động. Kiểm tra quyền dùng API của Zalo App trên cổng quản lý khi thử với tài khoản thật.
+* Người dùng chủ động đăng nhập khi cần lưu hoặc xem lịch ăn. Tài khoản Zalo và tài khoản email tách biệt. Đăng xuất trong Mini App kết thúc phiên giao diện Kalo, không đăng xuất ứng dụng Zalo. Kalo không lưu access token trong PostgreSQL.
+
+### Tải bản Testing
+
+Thêm `ZALO_MINI_APP_ID` vào **.env ở thư mục gốc** máy phát triển. Dùng ID của Mini App con do Zalo cấp, giữ nguyên ID ứng dụng cha. Chạy `npm run deploy:mini` để build lại và mở ZMP CLI. CLI dùng tệp riêng `miniapp/.env` cho APP_ID và thông tin đăng nhập. Giữ kín cả hai tệp. Kiểm tra đúng ID, đăng nhập QR khi được hỏi, chọn **Deploy your existing project → dist → Testing**, nhập mô tả rồi quét QR thử nghiệm. Kiểm tra đăng nhập, lưu bữa, đồng bộ sau khi mở lại, quyền riêng tư và chia sẻ trên máy thật. Chỉ gửi duyệt và phát hành qua cổng quản lý khi đã xác thực xong. Lệnh deploy.sh trên VPS không phát hành Mini App.

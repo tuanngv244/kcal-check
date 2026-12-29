@@ -1,3 +1,4 @@
+import { asset } from "../lib/platform";
 import { useEffect, useRef, useState } from "react";
 import type { Reaction } from "../lib/scene";
 
@@ -32,7 +33,9 @@ export function Mascot({ reaction }: { reaction: Reaction }) {
   }, []);
   return (
     <>
-      {!visible && <img src="/kalo.webp" alt="" fetchPriority="high" />}
+      {!visible && (
+        <img src={asset("/kalo.webp")} alt="" fetchPriority="high" />
+      )}
       <canvas
         className="mascot"
         ref={surface}

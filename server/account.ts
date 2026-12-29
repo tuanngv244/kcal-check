@@ -1,3 +1,4 @@
+import { zaloRequest } from "./zalo";
 import { Pool } from "pg";
 import { promisify } from "node:util";
 import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
@@ -15,6 +16,19 @@ const derive = promisify(scrypt);
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 const cookie = "kalo_session";
 const error = (status = 400) => NextResponse.json({ error: true }, { status });
+const publicOrigin = process.env.KALO_PUBLIC_ORIGIN;
+
+export async function health() {
+  try {
+    await db.query("SELECT 1 FROM kalo_catalog LIMIT 1");
+    return NextResponse.json(
+      { status: "ok", app: "kalo" },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch {
+    return error(503);
+  }
+}
 const auth = z.object({
   email: z.string().trim().toLowerCase().max(254).email(),
   password: z.string().min(1),
@@ -48,27 +62,48 @@ const meal = z.object({
     .max(400),
 });
 
-export async function account(req: NextRequest) {
-  const token = hash(req.cookies.get(cookie)?.value || "");
-  let user = (
-    await db.query(
-      "SELECT id,email FROM kalo_users JOIN kalo_sessions ON id=account WHERE token=$1 AND expires>now()",
-      [token],
-    )
-  ).rows[0];
+export async function account(req: NextRequest, zaloId?: string) {
+  const token = zaloId ? "" : hash(req.cookies.get(cookie)?.value || "");
+  let user = zaloId
+    ? undefined
+    : (
+        await db.query(
+          "SELECT id,email FROM kalo_users JOIN kalo_sessions ON id=account WHERE token=$1 AND expires>now()",
+          [token],
+        )
+      ).rows[0];
   let fresh = "";
   if (req.method === "POST") {
     const origin = req.headers.get("origin");
     if (
-      !origin ||
-      new URL(origin).host !== req.headers.get("host") ||
-      req.headers.get("content-type") !== "application/json"
+      !zaloId &&
+      (!origin ||
+        new URL(origin).host !== req.headers.get("host") ||
+        (publicOrigin && origin !== publicOrigin) ||
+        req.headers.get("content-type") !== "application/json")
     )
       return error(403);
     const raw = await req.text();
     if (raw.length > 40000) return error(413);
     const data = JSON.parse(raw);
-    if (data.action === "login" || data.action === "register") {
+    if (zaloId) {
+      if (
+        !["zalo", "save", "remove", "complete", "delete"].includes(data.action)
+      )
+        return error(403);
+      if (data.action === "zalo")
+        await db.query(
+          "INSERT INTO kalo_users(zalo_id) VALUES ($1) ON CONFLICT(zalo_id) DO NOTHING",
+          [zaloId],
+        );
+      user = (
+        await db.query("SELECT id,email FROM kalo_users WHERE zalo_id=$1", [
+          zaloId,
+        ])
+      ).rows[0];
+      if (!user) return error(401);
+    }
+    if (!zaloId && (data.action === "login" || data.action === "register")) {
       const { email, password } = auth.parse(data);
       if (data.action === "register" && !registrationPassword.test(password))
         return error();
@@ -117,6 +152,9 @@ export async function account(req: NextRequest) {
     } else {
       if (!user) return error(401);
       switch (data.action) {
+        case "zalo":
+          if (!zaloId) return error();
+          break;
         case "save": {
           const m = meal.parse(data);
           const items = m.items.map((e) => ({ ...e, food: lookup.get(e.id) }));
@@ -170,7 +208,7 @@ export async function account(req: NextRequest) {
           else
             await db.query("DELETE FROM kalo_sessions WHERE token=$1", [token]);
           const res = NextResponse.json({});
-          res.cookies.delete(cookie);
+          if (!zaloId) res.cookies.delete(cookie);
           return res;
         }
         default:
@@ -185,7 +223,7 @@ export async function account(req: NextRequest) {
       [user.id],
     )
   ).rows;
-  const admin = user.id === process.env.KALO_ADMIN_ID;
+  const admin = !zaloId && user.id === process.env.KALO_ADMIN_ID;
   const reviews = admin
     ? (
         await db.query(
@@ -194,22 +232,36 @@ export async function account(req: NextRequest) {
       ).rows
     : undefined;
   const res = NextResponse.json(
-    { email: user.email, admin, meals, reviews },
+    {
+      email: user.email,
+      zalo: zaloId ? true : undefined,
+      admin,
+      meals,
+      reviews,
+    },
     { headers: { "Cache-Control": "private, no-store" } },
   );
   if (fresh)
     res.cookies.set(cookie, fresh, {
       httpOnly: true,
       sameSite: "lax",
-      secure: req.nextUrl.protocol === "https:",
+      secure:
+        publicOrigin?.startsWith("https://") ||
+        req.nextUrl.protocol === "https:",
       path: "/",
       maxAge: 2592000,
     });
   return res;
 }
-export async function handle(req: NextRequest) {
+export function handle(req: NextRequest) {
+  return dispatch(req);
+}
+export function handleZalo(req: NextRequest) {
+  return zaloRequest(req, (id) => dispatch(req, id));
+}
+async function dispatch(req: NextRequest, zaloId?: string) {
   try {
-    return await account(req);
+    return await account(req, zaloId);
   } catch (e) {
     if (e instanceof z.ZodError || e instanceof SyntaxError) return error();
     console.error(
