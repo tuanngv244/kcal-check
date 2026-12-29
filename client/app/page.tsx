@@ -1,4 +1,5 @@
 "use client";
+import { translator, languages, isLang } from "../lib/i18n";
 import { track, trackClick } from "../lib/analytics";
 import { asset, miniApp } from "../lib/platform";
 import { useState, useEffect, useRef } from "react";
@@ -29,7 +30,7 @@ import {
   StarFour,
 } from "@phosphor-icons/react";
 import {
-  foods,
+  searchFoods,
   lookup,
   initial,
   kcal,
@@ -39,7 +40,6 @@ import {
   units,
   label,
   clean,
-  index,
   valid,
   recipe,
   type Food,
@@ -58,7 +58,7 @@ import Account, { type Panel } from "./account";
 
 export default function Home() {
   const [l, lang] = useState<Lang>("vi");
-  const t = (vi: string, en: string) => (l === "vi" ? vi : en);
+  const t = translator(l);
   const [ready, init] = useState(false),
     [plate, set] = useState<Entry[]>([]),
     [fav, star] = useState<string[]>([]);
@@ -100,7 +100,7 @@ export default function Home() {
       const s = JSON.parse(
         (miniApp?.storage ?? localStorage).getItem("kalo1") || "{}",
       );
-      if (s.l === "en") lang("en");
+      if (isLang(s.l)) lang(s.l);
       if (Array.isArray(s.plate) && s.plate.every(valid)) set(s.plate);
       if (Array.isArray(s.fav)) star(s.fav);
       setWheel(wheelSelection(s.wheel));
@@ -168,12 +168,9 @@ export default function Home() {
     }
   }, [ready, plate, l, fav, muted, wheel]);
   const filter = clean(q);
-  const matches = foods.filter(
-    (f, i) =>
-      (cat === "all" ||
-        f.cat === cat ||
-        (cat === "fav" && fav.includes(f.id))) &&
-      filter.split(/\s+/).every((word) => index[i].includes(word)),
+  const matches = searchFoods(filter).filter(
+    (f) =>
+      cat === "all" || f.cat === cat || (cat === "fav" && fav.includes(f.id)),
   );
   const sum = display(total(plate)),
     has = plate.some((e) => e.qty > 0);
@@ -418,19 +415,27 @@ export default function Home() {
             >
               {muted ? <SpeakerSlash /> : <SpeakerHigh />}
             </button>
-            <button
-              className="language"
-              aria-label={t("Chuyển sang tiếng Anh", "Switch to Vietnamese")}
-              onClick={() => {
-                const next = l === "vi" ? "en" : "vi";
-                lang(next);
-                track("language_change", { ui_language: next });
-              }}
-            >
+            <label className="language">
               <Globe />
-              {l.toUpperCase()}
+              <span aria-hidden>{l.toUpperCase()}</span>
               <CaretDown size={13} weight="bold" />
-            </button>
+              <select
+                aria-label={t("Ngôn ngữ", "Language")}
+                value={l}
+                onChange={(event) => {
+                  const next = event.currentTarget.value;
+                  if (!isLang(next)) return;
+                  lang(next);
+                  track("language_change", { ui_language: next });
+                }}
+              >
+                {Object.entries(languages).map(([code, name]) => (
+                  <option key={code} value={code} lang={code}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button
               className="wheelButton"
               aria-label={wheelTitle}

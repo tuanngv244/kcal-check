@@ -81,7 +81,7 @@ esac
 build_files=(
   Dockerfile package.json package-lock.json client/app client/lib client/public
   client/tsconfig.json client/next.config.mjs server/account.ts server/zalo.ts server/schema.sql
-  scripts/run.mjs scripts/build-pwa.mjs scripts/service-worker.js data/catalog.json
+  scripts/run.mjs scripts/build-pwa.mjs scripts/service-worker.js data/catalog.json data/ingredients.json
 )
 for f in "${build_files[@]}" compose.yaml server/init-db.sql client/app/page.tsx \
   client/app/health/route.ts client/app/api/account/route.ts client/public/kalo.glb client/lib/lines.json; do

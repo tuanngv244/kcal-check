@@ -72,5 +72,19 @@ for item in menu:
     units=sorted(choices.values(),key=lambda x:order.index(x[1]) if x[1] in order else 99)
     item.update(kcal=energy[key],source=foods[key],units=units)
 assert len(set(i['id'] for i in menu))==len(menu)
+# menu.txt covers the original bilingual subset. Preserve the translated names,
+# independent SR records and portion recipes curated in the full catalog.
+catalog = Path('data/catalog.json')
+current = {item['id']: item for item in json.loads(catalog.read_text())}
+for item in menu:
+    current.setdefault(item['id'], {}).update(item)
+menu = list(current.values())
+for item in menu:
+    if not all(item.get(lang) for lang in ('vi','en','zh','ja','ko','es')):
+        raise ValueError('Missing translations for ' + item['id'])
+    if 'parts' in item:
+        item['kcal'] = round(sum(energy[key] * grams for key, grams in item['parts']) / 100, 2)
+    elif item['id'].isdigit():
+        item.update(kcal=energy[item['id']], source=foods[item['id']])
 print(len(menu), 'foods,',sum(bool(i['units']) for i in menu),'with household units')
-Path('data/catalog.json').write_text('[\n'+',\n'.join(json.dumps(f,ensure_ascii=False) for f in menu)+'\n]\n')
+catalog.write_text('[\n'+',\n'.join(json.dumps(f,ensure_ascii=False,separators=(',',':')) for f in menu)+'\n]\n')

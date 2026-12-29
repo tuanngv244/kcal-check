@@ -1,6 +1,12 @@
 # Kalo
 
-Máy tính kcal song ngữ chạy bằng Next.js, Node.js và PostgreSQL. Khách có thể tính, đánh dấu món yêu thích và tải ảnh bữa ăn. Đăng ký bằng email để lưu mẫu bữa ăn và lên lịch.
+Máy tính kcal với 649 món và nguyên liệu, chạy bằng Next.js, Node.js và PostgreSQL. Khách có thể tính, đánh dấu món yêu thích và tải ảnh bữa ăn. Đăng ký bằng email để lưu mẫu bữa ăn và lên lịch.
+
+## Chọn ngôn ngữ và tìm món
+
+Bấm biểu tượng quả địa cầu để chọn tiếng Việt, Anh, Trung giản thể, Nhật, Hàn hoặc Tây Ban Nha. Kalo nhớ lựa chọn trên thiết bị. Có thể tìm bằng cả sáu ngôn ngữ trong danh mục và bộ chọn món của vòng quay, kể cả khi giao diện đang dùng ngôn ngữ khác. Ví dụ, nhập `com tam`, `珍珠奶茶`, `鶏肉のフォー`, `비빔밥` hoặc `arroz con pollo`. Tên do người dùng tự đặt cho bữa ăn được giữ nguyên.
+
+Tên món nằm trong `data/catalog.json`. Các cột bản dịch ở `client/lib/messages.json` lần lượt là zh, ja, ko, es. Các nhãn tiếng Việt và Anh nằm trong lời gọi `t()` tại mỗi màn hình. Trang chi tiết hỗ trợ mã ngôn ngữ, ví dụ `/food/dish026?lang=ja`.
 
 ## Chạy ở máy cá nhân
 
@@ -67,7 +73,7 @@ sudo docker compose --env-file /dev/null -p cuukhe -f /opt/cuukhe-runtime/compos
 
 Chạy `npm run mascot` để tạo lại `client/public/kalo.glb` từ `scripts/mascot.mjs`. Mô hình có các bộ phận riêng và một hoạt cảnh vẫy tay. Trên web, Three.js điều khiển chuyển động trong `client/lib/scene.ts`. Kalo chớp mắt, nhìn theo con trỏ, vẫy tay và xoay một vòng khi chạm. Hoạt ảnh dừng khi nhân vật ra ngoài màn hình hoặc khi người dùng bật giảm chuyển động. Trình duyệt thiếu WebGL dùng ảnh dự phòng.
 
-Kalo phát tiếng chọn món và lời thoại thu sẵn bằng Sound, có tiếng Việt và tiếng Anh. Các câu trêu có từ ngữ thô tục. Trong `client/lib/lines.json` có 20 mốc gồm 300, 600, 750, 900, 1.200, 1.400, 1.600, 2.000, 2.400, 3.000, 3.600, 4.200, 4.800, 5.400, 6.200, 7.000, 8.000, 9.000, 10.500 và 12.000 kcal. Đây là mốc hoạt ảnh để giải trí. Nếu tổng tăng qua nhiều mốc, Kalo chỉ đọc mốc cao nhất. Khi thay đổi lời thoại, cập nhật cả MP3 tương ứng tại `client/public/audio/voice/{vi|en}-{kcal}.mp3`. Ứng dụng phát trực tiếp tệp cục bộ và không cần khóa API.
+Kalo phát tiếng chọn món và lời thoại thu sẵn bằng Sound, có tiếng Việt và tiếng Anh. Với tiếng Trung, Nhật, Hàn và Tây Ban Nha, web ưu tiên giọng đọc cục bộ trùng ngôn ngữ trên thiết bị. Nếu không có giọng phù hợp, Kalo vẫn hiển thị lời thoại và phát hiệu ứng. Bản thu tiếng Việt và tiếng Anh có câu trêu dùng từ ngữ thô tục. Trong `client/lib/lines.json` có 20 mốc gồm 300, 600, 750, 900, 1.200, 1.400, 1.600, 2.000, 2.400, 3.000, 3.600, 4.200, 4.800, 5.400, 6.200, 7.000, 8.000, 9.000, 10.500 và 12.000 kcal. Đây là mốc hoạt ảnh để giải trí. Nếu tổng tăng qua nhiều mốc, Kalo chỉ đọc mốc cao nhất. Khi thay đổi lời thoại, cập nhật cả MP3 tương ứng tại `client/public/audio/voice/{vi|en}-{kcal}.mp3`. Ứng dụng phát trực tiếp tệp cục bộ và không cần khóa API.
 
 Nút loa điều khiển tiếng chọn món, lời thoại và vòng quay. Tắt âm thanh vẫn giữ phụ đề. Vòng quay có tiếng lách cách và chuông kết quả. Chế độ giảm chuyển động chỉ phát tiếng chuông.
 
@@ -112,12 +118,13 @@ Danh sách tham số trong [analytics.ts](client/lib/analytics.ts) chỉ dùng c
 
 ## Dữ liệu và biên tập
 
-- 333 thực phẩm từ [USDA FoodData Central, SR Legacy 04/2018](https://fdc.nal.usda.gov/download-datasets/), lấy ngày 28/12/2026. Mã FDC, mô tả gốc, kcal theo 100 g và mã khẩu phần được lưu trong `data/catalog.json`. Chỉ quy đổi những đơn vị có dữ liệu cho từng món. Một cốc là cup theo bản ghi USDA. Bấm biểu tượng thông tin trên thẻ để đọc mô tả và số gam tương ứng.
+- 358 thực phẩm từ [USDA FoodData Central, SR Legacy 04/2018](https://fdc.nal.usda.gov/download-datasets/). Mã FDC, mô tả gốc, kcal theo 100 g và mã khẩu phần được lưu trong `data/catalog.json`. Chỉ quy đổi những đơn vị có dữ liệu cho từng món. Một cốc là cup theo bản ghi USDA. Bấm biểu tượng thông tin trên thẻ để đọc mô tả và số gam tương ứng.
 - 16 món Việt có năng lượng theo suất tham khảo trong [Dinh dưỡng thực hành](https://www.scribd.com/document/1033311128/Dinh-du-o-ng-thu-c-ha-nh), bảng giá trị dinh dưỡng trang 113–115. Các mã vn đi kèm số thứ tự trong bảng. Có thể nhập 0.5 cho nửa suất. Món chế biến phụ thuộc vào công thức thực tế.
-- Để tái tạo danh mục, giải nén [gói CSV](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip), chạy `python3 scripts/import.py /đường/dẫn/thư_mục_chứa_food.csv` rồi khởi động lại ứng dụng. `data/menu.txt` ánh xạ tên Việt/Anh sang mã. Mỗi món dùng ảnh WebP riêng trong `client/public/food/`, tên tệp trùng mã món. Ví dụ, phở bò dùng `vn57.webp`. Khi thêm món, đặt ảnh cùng mã vào thư mục này. Khi thay đổi danh mục, chạy lại kiểm thử và build.
+- 275 món và đồ uống theo phần dùng định lượng mẫu. Mỗi cặp trong `parts` gồm mã FDC và khối lượng tính bằng gam. Lấy kcal trên 100 g từ danh mục hoặc 69 nguyên liệu tham chiếu bổ sung trong `data/ingredients.json`. Năng lượng mỗi phần là tổng của từng khối lượng nhân với kcal trên 100 g rồi chia cho 100. Mở nút thông tin trên thẻ để xem các định lượng và liên kết nguồn. Một số nguyên liệu dùng thực phẩm tương đương, chẳng hạn bánh phở quy đổi theo bún gạo chín. Các con số chỉ là ước tính, có thể thay đổi theo hàng quán và cách nấu.
+- Để cập nhật danh mục đã có từ dữ liệu USDA, giải nén [gói CSV](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip), chạy `python3 scripts/import.py /đường/dẫn/thư_mục_chứa_food.csv` rồi khởi động lại ứng dụng. `data/menu.txt` ánh xạ tên Việt/Anh sang mã cho 349 mục gốc. Bộ nhập giữ tên dịch và các mục bổ sung trong danh mục hiện có, sau đó tính lại kcal của công thức. Mỗi món dùng ảnh WebP riêng trong `client/public/food/`, tên tệp trùng mã món. Ví dụ, phở bò dùng `vn57.webp`. Khi thêm món, đặt ảnh cùng mã vào thư mục này. Khi thay đổi danh mục, chạy lại kiểm thử và build.
 - Dữ liệu công khai được đóng gói vào client để tìm kiếm và cộng tức thì. API tính lại từ danh mục trên máy chủ. Mỗi bữa lưu giữ giá trị gốc, đơn vị, nguồn và tổng tại thời điểm ghi. Khi dùng lại, bữa mới áp dụng dữ liệu hiện tại. Lịch lưu ngày địa phương, buổi và múi giờ, chưa có nhắc giờ hay lặp định kỳ.
 - Để cấp quyền duyệt cho một tài khoản đã tạo, đặt `KALO_ADMIN_ID` thành UUID tương ứng trong `kalo_users` và khởi động lại. Mục Tài khoản có chức năng kiểm tra nguồn, ghi quyết định và phiên bản vào `kalo_reviews`. Quyết định chỉ phục vụ rà soát. Thay đổi danh sách công khai qua bộ nhập.
-- Xem [ASSETS.md](ASSETS.md) để biết công cụ và prompt tạo ảnh. Hình Kalo tĩnh được dùng cho logo và làm ảnh dự phòng. 349 món có hình minh họa riêng theo phong cách 3D.
+- Xem [ASSETS.md](ASSETS.md) để biết công cụ và prompt tạo ảnh. Hình Kalo tĩnh được dùng cho logo và làm ảnh dự phòng. 649 món có hình minh họa riêng theo phong cách 3D.
 
 ## Trước khi mở công khai
 

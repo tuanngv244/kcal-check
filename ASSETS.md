@@ -157,3 +157,13 @@ Row 6: red tomato; yellow cheese wedge; glass of juice with straw; green salad; 
 Sound generated Kalo’s fictional voice and the wheel effects. The 40 recordings (20 per language) of the Vietnamese and English lines in `client/lib/lines.json` were recorded with one approved voice, split into individual clips, loudness-normalized and encoded as MP3. The wheel recording combines slowing wooden clicks with a bell and a bubbly pop. The result cue starts at 3.5 seconds in `wheel.mp3`. The separate `win.mp3` contains just that cue for reduced motion.
 
 The voice research covered [Vbee TTS](https://help.vbee.vn/docs/faq) and [ElevenLabs speech generation](https://elevenlabs.io/docs/api-reference/text-to-speech/convert). The deployed app plays bundled clips. It sends no meal or account information to a speech service.
+
+### 300 hình bổ sung cho danh mục sáu ngôn ngữ
+
+ImageGen tạo 12 bảng, mỗi bảng gồm 5 hàng và 5 cột. Mỗi ô được tách theo khoảng trắng và xuất thành WebP 192 × 192 bằng Sharp. Trình tự hình tương ứng với 300 bản ghi cuối trong `data/catalog.json`. Hình mang tên mã món, gồm 275 mã `dish` và 25 mã FDC.
+
+Prompt chung cho bộ hình mới
+
+> Square sprite sheet of 25 collectible miniature food icons in five equally spaced rows and five columns on white. Realistic ingredient textures, soft 3D shapes, glossy highlights, two little sparkling eyes, a smile and pink cheeks on the food or serving dish. Consistent slightly elevated viewpoint and upper-left studio lighting. Leave white space between icons. No lettering, borders or grid lines.
+
+Mỗi bảng dùng tên và mô tả món theo thứ tự trái sang phải, từ trên xuống dưới. Các nhóm gồm cơm và món mặn, món nước và cuốn, món sáng, canh và rau, hải sản và ăn vặt, chè và kem, món Hàn và Nhật, món quốc tế, bánh và bữa sáng, trái cây và hạt, trà và cà phê, sinh tố và nước ép.

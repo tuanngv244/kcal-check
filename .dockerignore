@@ -11,6 +11,7 @@
 !server/schema.sql
 !scripts/run.mjs
 !data/catalog.json
+!data/ingredients.json
 **/.DS_Store
 **/.env*
 

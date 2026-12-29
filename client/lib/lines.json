@@ -2,101 +2,181 @@
   {
     "kcal": 300,
     "vi": "Ôi giời, ngon vãi! Gắp cho tao miếng coi.",
-    "en": "Damn, that looks good. Slide me a bite!"
+    "en": "Damn, that looks good. Slide me a bite!",
+    "zh": "好香啊！让我尝一口！",
+    "ja": "いい匂い！ひと口ちょうだい！",
+    "ko": "맛있겠다! 한 입만 줘!",
+    "es": "¡Qué buena pinta! ¡Dame un bocado!"
   },
   {
     "kcal": 600,
     "vi": "Biết ăn đấy! Đứa nào chê, tao cãi hộ.",
-    "en": "Hell yeah! Anyone talks shit, I’ve got your back."
+    "en": "Hell yeah! Anyone talks shit, I’ve got your back.",
+    "zh": "真会点菜！给我留个位子！",
+    "ja": "センスいいね！隣、空けといて！",
+    "ko": "고를 줄 아네! 내 자리도 남겨 줘!",
+    "es": "¡Qué buen gusto! ¡Guárdame sitio!"
   },
   {
     "kcal": 750,
     "vi": "Mẹ, mới ngửi thôi mà tao nuốt nước bọt ba lần rồi!",
-    "en": "Damn, I’m drooling all over the table already!"
+    "en": "Damn, I’m drooling all over the table already!",
+    "zh": "光闻味儿我就馋得不行了！",
+    "ja": "匂いだけでよだれが出るよ！",
+    "ko": "냄새만 맡아도 침이 고여!",
+    "es": "¡Ya se me hace la boca agua!"
   },
   {
     "kcal": 900,
     "vi": "Ủa, đứa nào vừa bảo ăn sương sương ấy nhỉ?",
-    "en": "Who the hell called this a little snack?"
+    "en": "Who the hell called this a little snack?",
+    "zh": "刚才谁说随便吃点的？",
+    "ja": "軽く食べるって言ったの誰？",
+    "ko": "아까 가볍게 먹자던 사람 누구야?",
+    "es": "¿Quién dijo que solo iba a picar algo?"
   },
   {
     "kcal": 1200,
     "vi": "Vãi chưởng! Tao vừa rửa cái đĩa bé xong!",
-    "en": "Ah, shit. I just washed the little plate!"
+    "en": "Ah, shit. I just washed the little plate!",
+    "zh": "我刚洗好小盘子啊！",
+    "ja": "小皿を洗ったばかりなのに！",
+    "ko": "작은 접시 방금 씻었는데!",
+    "es": "¡Pero si acabo de lavar el plato pequeño!"
   },
   {
     "kcal": 1400,
     "vi": "Ê, đôi đũa của mày chạy bằng cái quái gì mà nhanh thế?",
-    "en": "Slow the hell down! Are those chopsticks battery powered?"
+    "en": "Slow the hell down! Are those chopsticks battery powered?",
+    "zh": "你这筷子装了电池吗？",
+    "ja": "その箸、電池で動いてるの？",
+    "ko": "그 젓가락 건전지로 움직여?",
+    "es": "¿Tus palillos llevan pilas?"
   },
   {
     "kcal": 1600,
     "vi": "Mẹ, đĩa có tí mà mày xếp như chơi xếp hình!",
-    "en": "Are we eating or playing goddamn food Jenga?"
+    "en": "Are we eating or playing goddamn food Jenga?",
+    "zh": "你在盘子里玩叠叠乐呢？",
+    "ja": "お皿で積み木してるの？",
+    "ko": "지금 접시에 탑 쌓는 거야?",
+    "es": "¿Estás construyendo una torre en el plato?"
   },
   {
     "kcal": 2000,
     "vi": "Đù, mày bảo ăn ké mà gọi món chính luôn à?",
-    "en": "You said one bite. Who the hell ordered a whole entrée?"
+    "en": "You said one bite. Who the hell ordered a whole entrée?",
+    "zh": "要不要我再搬几把椅子？",
+    "ja": "椅子をもう何脚か持ってくる？",
+    "ko": "의자 몇 개 더 가져올까?",
+    "es": "¿Traigo unas sillas más?"
   },
   {
     "kcal": 2400,
     "vi": "Đù, mày gọi thêm món hay gọi cả họ tới ăn?",
-    "en": "Did you order dinner or invite the whole damn family?"
+    "en": "Did you order dinner or invite the whole damn family?",
+    "zh": "到底要摆几双筷子呀？",
+    "ja": "お箸、何膳用意すればいい？",
+    "ko": "젓가락은 몇 벌 놓을까?",
+    "es": "¿Cuántos pares de palillos pongo?"
   },
   {
     "kcal": 3000,
     "vi": "Vãi, tao đếm lại ba lần. Đéo phải lỗi máy!",
-    "en": "Shit, I counted three times. The calculator’s fine!"
+    "en": "Shit, I counted three times. The calculator’s fine!",
+    "zh": "算了三遍，计算器没坏！",
+    "ja": "3回計算したよ。電卓は正常！",
+    "ko": "세 번이나 계산했어. 계산기는 멀쩡해!",
+    "es": "¡Lo sumé tres veces y la calculadora va bien!"
   },
   {
     "kcal": 3600,
     "vi": "Đéo cần đĩa nữa. Lấy cái mâm ra đây!",
-    "en": "Fuck the plate. Bring me a serving tray!"
+    "en": "Fuck the plate. Bring me a serving tray!",
+    "zh": "换大托盘上场吧！",
+    "ja": "大きなお盆の出番だ！",
+    "ko": "이제 큰 쟁반이 나설 차례야!",
+    "es": "¡Que venga la bandeja grande!"
   },
   {
     "kcal": 4200,
     "vi": "A lô, mẹ à? Tối nay con rửa bát tới sáng!",
-    "en": "Hey Mom, I’m stuck washing dishes till fucking sunrise!"
+    "en": "Hey Mom, I’m stuck washing dishes till fucking sunrise!",
+    "zh": "妈，今晚我得洗碗到天亮！",
+    "ja": "母さん、今夜は朝まで皿洗いだよ！",
+    "ko": "엄마, 나 오늘 밤새 설거지해야 해!",
+    "es": "¡Mamá, hoy friego platos hasta el amanecer!"
   },
   {
     "kcal": 4800,
     "vi": "Mày gọi hết thực đơn rồi. Giờ gọi cả đầu bếp à?",
-    "en": "You ordered the whole damn menu. Want the chef too?"
+    "en": "You ordered the whole damn menu. Want the chef too?",
+    "zh": "菜单还有哪页没点过？",
+    "ja": "まだ頼んでないページ、ある？",
+    "ko": "메뉴판에 안 시킨 페이지 있어?",
+    "es": "¿Queda alguna página de la carta por pedir?"
   },
   {
     "kcal": 5400,
     "vi": "Đù má, cái bàn vừa nhắn tao xin nghỉ việc!",
-    "en": "Holy shit. The table just handed in its notice."
+    "en": "Holy shit. The table just handed in its notice.",
+    "zh": "餐桌刚刚申请休假了！",
+    "ja": "テーブルが休暇届を出したよ！",
+    "ko": "식탁이 방금 휴가 신청했어!",
+    "es": "¡La mesa acaba de pedir vacaciones!"
   },
   {
     "kcal": 6200,
     "vi": "Mỏi lưng vãi! Tao là hạt cơm, đéo phải cửu vạn!",
-    "en": "I’m a grain of rice, not a goddamn moving company!"
+    "en": "I’m a grain of rice, not a goddamn moving company!",
+    "zh": "我可是米粒啊，谁叫我来搬家的？",
+    "ja": "ぼくは米粒だよ。引っ越し屋さんはどこ？",
+    "ko": "난 쌀알인데 누가 이삿짐을 맡긴 거야?",
+    "es": "¡Soy un grano de arroz! ¿Quién me puso a hacer mudanzas?"
   },
   {
     "kcal": 7000,
     "vi": "Đù má, hóa đơn dài đến mức quấn được ba vòng cổ!",
-    "en": "Holy shit, I can wear this receipt as a scarf!"
+    "en": "Holy shit, I can wear this receipt as a scarf!",
+    "zh": "这张小票能当围巾了！",
+    "ja": "レシートがマフラーになったよ！",
+    "ko": "영수증을 목도리로 써도 되겠어!",
+    "es": "¡Con este recibo me hago una bufanda!"
   },
   {
     "kcal": 8000,
     "vi": "Mày bấm thêm phát nữa, tao gọi xe tải đấy!",
-    "en": "One more tap and I’m hiring a fucking forklift."
+    "en": "One more tap and I’m hiring a fucking forklift.",
+    "zh": "再点一下，我就叫卡车了！",
+    "ja": "もう一品でトラック呼ぶよ！",
+    "ko": "한 번만 더 누르면 트럭 부른다!",
+    "es": "¡Un toque más y pido un camión!"
   },
   {
     "kcal": 9000,
     "vi": "Xe tải tới rồi. Thằng tài xế hỏi còn mấy chuyến nữa?",
-    "en": "The truck’s here. The driver wants to know how many damn trips!"
+    "en": "The truck’s here. The driver wants to know how many damn trips!",
+    "zh": "司机问还要跑几趟！",
+    "ja": "運転手さんがあと何往復か聞いてるよ！",
+    "ko": "기사님이 몇 번 더 와야 하냐는데?",
+    "es": "¡El conductor pregunta cuántos viajes faltan!"
   },
   {
     "kcal": 10500,
     "vi": "Thôi chết mẹ, nhà hàng bắt đặt cọc rồi mày ơi!",
-    "en": "Oh, fuck. The restaurant wants a security deposit!"
+    "en": "Oh, fuck. The restaurant wants a security deposit!",
+    "zh": "主厨开始呼叫支援了！",
+    "ja": "料理長が助っ人を呼んでる！",
+    "ko": "주방장님이 지원군을 부르고 있어!",
+    "es": "¡El chef está pidiendo refuerzos!"
   },
   {
     "kcal": 12000,
     "vi": "Đù má, mười hai nghìn! Mày đặt cỗ cưới mà đéo mời tao à?",
-    "en": "Twelve thousand?! You catered a whole fucking wedding and didn’t invite me?"
+    "en": "Twelve thousand?! You catered a whole fucking wedding and didn’t invite me?",
+    "zh": "一万二！办喜酒不请我呀？",
+    "ja": "一万二千！結婚式の招待状、僕のは？",
+    "ko": "만 이천! 결혼식인데 내 청첩장은 어디 있어?",
+    "es": "¡Doce mil! ¿Y mi invitación a la boda?"
   }
 ]

@@ -2,101 +2,181 @@
   {
     "kcal": 300,
     "vi": "Thơm thế! Cho tớ xin một miếng nhé?",
-    "en": "Smells amazing! May I have a bite?"
+    "en": "Smells amazing! May I have a bite?",
+    "zh": "好香啊！让我尝一口！",
+    "ja": "いい匂い！ひと口ちょうだい！",
+    "ko": "맛있겠다! 한 입만 줘!",
+    "es": "¡Qué buena pinta! ¡Dame un bocado!"
   },
   {
     "kcal": 600,
     "vi": "Biết chọn món đấy! Cho tớ ngồi cạnh nhé.",
-    "en": "Nice pick! Save me a seat."
+    "en": "Nice pick! Save me a seat.",
+    "zh": "真会点菜！给我留个位子！",
+    "ja": "センスいいね！隣、空けといて！",
+    "ko": "고를 줄 아네! 내 자리도 남겨 줘!",
+    "es": "¡Qué buen gusto! ¡Guárdame sitio!"
   },
   {
     "kcal": 750,
     "vi": "Chưa ăn mà tớ nuốt nước bọt ba lần rồi!",
-    "en": "I am already drooling!"
+    "en": "I am already drooling!",
+    "zh": "光闻味儿我就馋得不行了！",
+    "ja": "匂いだけでよだれが出るよ！",
+    "ko": "냄새만 맡아도 침이 고여!",
+    "es": "¡Ya se me hace la boca agua!"
   },
   {
     "kcal": 900,
     "vi": "Ai vừa bảo chỉ ăn sương sương ấy nhỉ?",
-    "en": "Who said this was a little snack?"
+    "en": "Who said this was a little snack?",
+    "zh": "刚才谁说随便吃点的？",
+    "ja": "軽く食べるって言ったの誰？",
+    "ko": "아까 가볍게 먹자던 사람 누구야?",
+    "es": "¿Quién dijo que solo iba a picar algo?"
   },
   {
     "kcal": 1200,
     "vi": "Ô kìa, tớ vừa rửa cái đĩa bé xong!",
-    "en": "But I just washed the small plate!"
+    "en": "But I just washed the small plate!",
+    "zh": "我刚洗好小盘子啊！",
+    "ja": "小皿を洗ったばかりなのに！",
+    "ko": "작은 접시 방금 씻었는데!",
+    "es": "¡Pero si acabo de lavar el plato pequeño!"
   },
   {
     "kcal": 1400,
     "vi": "Đôi đũa này có gắn động cơ à?",
-    "en": "Are those chopsticks battery powered?"
+    "en": "Are those chopsticks battery powered?",
+    "zh": "你这筷子装了电池吗？",
+    "ja": "その箸、電池で動いてるの？",
+    "ko": "그 젓가락 건전지로 움직여?",
+    "es": "¿Tus palillos llevan pilas?"
   },
   {
     "kcal": 1600,
     "vi": "Mở hội thi xếp hình trên đĩa rồi!",
-    "en": "A food stacking contest!"
+    "en": "A food stacking contest!",
+    "zh": "你在盘子里玩叠叠乐呢？",
+    "ja": "お皿で積み木してるの？",
+    "ko": "지금 접시에 탑 쌓는 거야?",
+    "es": "¿Estás construyendo una torre en el plato?"
   },
   {
     "kcal": 2000,
     "vi": "Tớ đem thêm ghế cho cả nhóm nhé?",
-    "en": "Shall I bring chairs for the group?"
+    "en": "Shall I bring chairs for the group?",
+    "zh": "要不要我再搬几把椅子？",
+    "ja": "椅子をもう何脚か持ってくる？",
+    "ko": "의자 몇 개 더 가져올까?",
+    "es": "¿Traigo unas sillas más?"
   },
   {
     "kcal": 2400,
     "vi": "Bàn này mấy người để tớ chia đũa nào!",
-    "en": "How many pairs of chopsticks do we need?"
+    "en": "How many pairs of chopsticks do we need?",
+    "zh": "到底要摆几双筷子呀？",
+    "ja": "お箸、何膳用意すればいい？",
+    "ko": "젓가락은 몇 벌 놓을까?",
+    "es": "¿Cuántos pares de palillos pongo?"
   },
   {
     "kcal": 3000,
     "vi": "Tớ đếm ba lần rồi, máy tính vẫn chạy tốt!",
-    "en": "Checked three times. My calculator works!"
+    "en": "Checked three times. My calculator works!",
+    "zh": "算了三遍，计算器没坏！",
+    "ja": "3回計算したよ。電卓は正常！",
+    "ko": "세 번이나 계산했어. 계산기는 멀쩡해!",
+    "es": "¡Lo sumé tres veces y la calculadora va bien!"
   },
   {
     "kcal": 3600,
     "vi": "Cất đĩa, lấy mâm ra thôi!",
-    "en": "Time to bring out the serving tray!"
+    "en": "Time to bring out the serving tray!",
+    "zh": "换大托盘上场吧！",
+    "ja": "大きなお盆の出番だ！",
+    "ko": "이제 큰 쟁반이 나설 차례야!",
+    "es": "¡Que venga la bandeja grande!"
   },
   {
     "kcal": 4200,
     "vi": "A lô, tối nay con bận rửa bát rồi!",
-    "en": "Hi Mom, I am on dish duty tonight!"
+    "en": "Hi Mom, I am on dish duty tonight!",
+    "zh": "妈，今晚我得洗碗到天亮！",
+    "ja": "母さん、今夜は朝まで皿洗いだよ！",
+    "ko": "엄마, 나 오늘 밤새 설거지해야 해!",
+    "es": "¡Mamá, hoy friego platos hasta el amanecer!"
   },
   {
     "kcal": 4800,
     "vi": "Còn trang nào của thực đơn chưa lật nhỉ?",
-    "en": "Any menu pages left?"
+    "en": "Any menu pages left?",
+    "zh": "菜单还有哪页没点过？",
+    "ja": "まだ頼んでないページ、ある？",
+    "ko": "메뉴판에 안 시킨 페이지 있어?",
+    "es": "¿Queda alguna página de la carta por pedir?"
   },
   {
     "kcal": 5400,
     "vi": "Cái bàn vừa xin nghỉ phép!",
-    "en": "The table just asked for a day off!"
+    "en": "The table just asked for a day off!",
+    "zh": "餐桌刚刚申请休假了！",
+    "ja": "テーブルが休暇届を出したよ！",
+    "ko": "식탁이 방금 휴가 신청했어!",
+    "es": "¡La mesa acaba de pedir vacaciones!"
   },
   {
     "kcal": 6200,
     "vi": "Tớ là hạt cơm, ai gọi tớ khuân đồ đấy?",
-    "en": "I am a grain of rice. Who hired me to carry all this?"
+    "en": "I am a grain of rice. Who hired me to carry all this?",
+    "zh": "我可是米粒啊，谁叫我来搬家的？",
+    "ja": "ぼくは米粒だよ。引っ越し屋さんはどこ？",
+    "ko": "난 쌀알인데 누가 이삿짐을 맡긴 거야?",
+    "es": "¡Soy un grano de arroz! ¿Quién me puso a hacer mudanzas?"
   },
   {
     "kcal": 7000,
     "vi": "Hóa đơn dài bằng khăn quàng rồi!",
-    "en": "This receipt doubles as a scarf!"
+    "en": "This receipt doubles as a scarf!",
+    "zh": "这张小票能当围巾了！",
+    "ja": "レシートがマフラーになったよ！",
+    "ko": "영수증을 목도리로 써도 되겠어!",
+    "es": "¡Con este recibo me hago una bufanda!"
   },
   {
     "kcal": 8000,
     "vi": "Chắc phải đặt xe tải chở đĩa thôi!",
-    "en": "Time to book a truck for the plates!"
+    "en": "Time to book a truck for the plates!",
+    "zh": "再点一下，我就叫卡车了！",
+    "ja": "もう一品でトラック呼ぶよ！",
+    "ko": "한 번만 더 누르면 트럭 부른다!",
+    "es": "¡Un toque más y pido un camión!"
   },
   {
     "kcal": 9000,
     "vi": "Bác tài hỏi còn mấy chuyến nữa kìa!",
-    "en": "The driver wants to know how many more trips!"
+    "en": "The driver wants to know how many more trips!",
+    "zh": "司机问还要跑几趟！",
+    "ja": "運転手さんがあと何往復か聞いてるよ！",
+    "ko": "기사님이 몇 번 더 와야 하냐는데?",
+    "es": "¡El conductor pregunta cuántos viajes faltan!"
   },
   {
     "kcal": 10500,
     "vi": "Bếp trưởng xin thêm một đội tiếp viện!",
-    "en": "The chef is calling for backup!"
+    "en": "The chef is calling for backup!",
+    "zh": "主厨开始呼叫支援了！",
+    "ja": "料理長が助っ人を呼んでる！",
+    "ko": "주방장님이 지원군을 부르고 있어!",
+    "es": "¡El chef está pidiendo refuerzos!"
   },
   {
     "kcal": 12000,
     "vi": "Đặt cỗ cưới mà quên gửi thiệp cho Kalo à?",
-    "en": "A wedding banquet? Where is my invitation?"
+    "en": "A wedding banquet? Where is my invitation?",
+    "zh": "一万二！办喜酒不请我呀？",
+    "ja": "一万二千！結婚式の招待状、僕のは？",
+    "ko": "만 이천! 결혼식인데 내 청첩장은 어디 있어?",
+    "es": "¡Doce mil! ¿Y mi invitación a la boda?"
   }
 ]

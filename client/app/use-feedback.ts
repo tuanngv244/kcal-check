@@ -15,7 +15,12 @@ export function useFeedback(l: Lang) {
   const dismiss = useRef<number>(undefined);
   const pop = useRef<HTMLAudioElement>(null);
   const voice = useRef<HTMLAudioElement>(null);
+  const spoken = useRef<SpeechSynthesisUtterance | null>(null);
   function silence() {
+    if (spoken.current) {
+      spoken.current = null;
+      window.speechSynthesis.cancel();
+    }
     if (voice.current) {
       voice.current.pause();
       voice.current = null;
@@ -41,6 +46,8 @@ export function useFeedback(l: Lang) {
   }, []);
   useEffect(() => {
     clear();
+    if (!miniApp && l !== "vi" && l !== "en")
+      window.speechSynthesis?.getVoices();
   }, [l]);
   function toggle() {
     if (!muted) {
@@ -69,6 +76,31 @@ export function useFeedback(l: Lang) {
     say(line);
     dismiss.current = window.setTimeout(clear, 5100);
     if (muted || miniApp) return;
+    if (l !== "vi" && l !== "en") {
+      const synth = window.speechSynthesis;
+      const local = synth?.getVoices().filter((v) => v.localService);
+      const locale = { zh: "zh-CN", ja: "ja-JP", ko: "ko-KR", es: "es-ES" }[l];
+      const available =
+        local?.find((v) => v.lang === locale) ??
+        local?.find((v) => v.lang.split(/[-_]/)[0] === l);
+      if (!available || !window.SpeechSynthesisUtterance) return;
+      const utterance = new SpeechSynthesisUtterance(line[l]);
+      utterance.lang = available.lang;
+      utterance.voice = available;
+      utterance.pitch = 1.2;
+      utterance.onstart = () => {
+        if (spoken.current === utterance)
+          react((r) => ({ ...r, speaking: true }));
+      };
+      utterance.onend = utterance.onerror = () => {
+        if (spoken.current !== utterance) return;
+        spoken.current = null;
+        react((r) => ({ ...r, speaking: false }));
+      };
+      spoken.current = utterance;
+      synth.speak(utterance);
+      return;
+    }
     const clip = new Audio("/audio/voice/" + l + "-" + line.kcal + ".mp3");
     voice.current = clip;
     clip.volume = 0.82;

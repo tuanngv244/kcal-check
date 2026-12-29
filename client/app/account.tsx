@@ -1,3 +1,4 @@
+import { translator } from "../lib/i18n";
 import { miniApp } from "../lib/platform";
 import { track } from "../lib/analytics";
 import { useEffect, useState, type FormEvent } from "react";
@@ -16,7 +17,8 @@ import {
   type Lang,
   type Meal,
   type Entry,
-  clean,
+  searchFoods,
+  label,
   foods,
   lookup,
   display,
@@ -76,7 +78,7 @@ export default function Account({
   plate,
   replace,
 }: Props) {
-  const t = (vi: string, en: string) => (l === "vi" ? vi : en);
+  const t = translator(l);
   const [register, signup] = useState(false),
     [busy, wait] = useState(false),
     [err, error] = useState("");
@@ -89,10 +91,12 @@ export default function Account({
   const [zone, tz] = useState(
     () => Intl.DateTimeFormat().resolvedOptions().timeZone,
   );
-  const slots =
-    l === "vi"
-      ? ["Bữa sáng", "Bữa trưa", "Bữa tối", "Bữa phụ"]
-      : ["Breakfast", "Lunch", "Dinner", "Snack"];
+  const slots = [
+    t("Bữa sáng", "Breakfast"),
+    t("Bữa trưa", "Lunch"),
+    t("Bữa tối", "Dinner"),
+    t("Bữa phụ", "Snack"),
+  ];
   const items = plate.filter((e) => e.qty > 0);
   const auth = !account && !["share", "privacy", "clear"].includes(panel);
   const passwordHint = t(
@@ -265,7 +269,7 @@ export default function Account({
             </p>
           )}
           <label>
-            Email
+            {t("Email", "Email")}
             <input
               name="email"
               type="email"
@@ -537,9 +541,11 @@ export default function Account({
                       <div>
                         <h3>
                           {t(
-                            `Chuỗi ăn · ${streak.count} ngày`,
-                            `Meal streak · ${streak.count} ${streak.count === 1 ? "day" : "days"}`,
-                          )}
+                            "Chuỗi ăn · {n} ngày",
+                            streak.count === 1
+                              ? "Meal streak · {n} day"
+                              : "Meal streak · {n} days",
+                          ).replace("{n}", String(streak.count))}
                         </h3>
                         <small>
                           {!progress
@@ -553,8 +559,11 @@ export default function Account({
                                   "All done today. See you tomorrow!",
                                 )
                               : t(
-                                  `Hôm nay đã ăn ${progress.done}/${progress.planned} bữa. Đánh dấu đủ để giữ lửa.`,
-                                  `Today’s meals · ${progress.done}/${progress.planned}. Check off every meal to keep your streak.`,
+                                  "Hôm nay đã ăn {n} bữa. Đánh dấu đủ để giữ lửa.",
+                                  "Today’s meals · {n}. Check off every meal to keep your streak.",
+                                ).replace(
+                                  "{n}",
+                                  progress.done + "/" + progress.planned,
                                 )}
                         </small>
                       </div>
@@ -684,14 +693,17 @@ export default function Account({
                         {m.items
                           .map(
                             (e) =>
-                              e.food[l] +
+                              (e.food[l] ??
+                                lookup.get(e.id)?.[l] ??
+                                e.food.vi) +
                               " × " +
                               e.qty +
                               " " +
                               (e.unit === e.food.units.length
                                 ? "g"
-                                : e.food.units[e.unit]?.[l === "vi" ? 0 : 1] ||
-                                  "oz"),
+                                : e.food.units[e.unit]
+                                  ? label(e.food.units[e.unit], l)
+                                  : "oz"),
                           )
                           .join(", ")}
                       </p>
@@ -746,13 +758,11 @@ export default function Account({
                 value={food.id}
                 onChange={(e) => view(lookup.get(e.target.value)!)}
               >
-                {foods
-                  .filter((f) => clean(f[l]).includes(clean(query)))
-                  .map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f[l]}
-                    </option>
-                  ))}
+                {searchFoods(query).map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f[l]}
+                  </option>
+                ))}
               </select>
               <h3>{food[l]}</h3>
               <Source food={food} l={l} />

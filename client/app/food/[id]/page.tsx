@@ -1,3 +1,4 @@
+import { translator, isLang } from "../../../lib/i18n";
 import { notFound } from "next/navigation";
 import {
   lookup,
@@ -12,20 +13,22 @@ type Props = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ lang?: string }>;
 };
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const f = lookup.get((await params).id);
+  const lang = (await searchParams).lang;
+  const l = isLang(lang) ? lang : "vi";
   return f
     ? {
-        title: f.vi + " · " + f.en + " | Kalo",
-        description:
-          f.vi + " · " + display(kcal(initial(f))) + " kcal · " + f.en,
+        title: f[l] + " | Kalo",
+        description: f[l] + " · " + display(kcal(initial(f))) + " kcal",
       }
     : {};
 }
 export default async function Detail({ params, searchParams }: Props) {
   const f = lookup.get((await params).id);
   if (!f) notFound();
-  const l = (await searchParams).lang === "en" ? "en" : "vi",
+  const lang = (await searchParams).lang;
+  const l = isLang(lang) ? lang : "vi",
     e = initial(f);
   return (
     <main lang={l} className="details">
@@ -40,7 +43,7 @@ export default async function Detail({ params, searchParams }: Props) {
         {display(kcal(e))} kcal / {e.qty} {label(units(f)[e.unit], l)}
       </h2>
       <Source l={l} food={f} />
-      <a href="/">{l === "vi" ? "Về máy tính kcal" : "Back to calculator"}</a>
+      <a href="/">{translator(l)("Về máy tính kcal", "Back to calculator")}</a>
     </main>
   );
 }

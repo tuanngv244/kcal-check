@@ -10,10 +10,14 @@ import {
   kcal,
   lookup,
   clean,
+  searchFoods,
   foods,
   recipe,
   amount,
 } from "../client/lib/food";
+import { languages, isLang } from "../client/lib/i18n";
+import ingredients from "../data/ingredients.json";
+import miniLines from "../miniapp/src/lines.json";
 import { comment, crossing } from "../client/lib/comments";
 import { registrationPassword } from "../client/lib/password";
 import milestones from "../client/lib/lines.json";
@@ -100,7 +104,7 @@ test("Registration requires six characters with a letter and a digit", () => {
     assert.ok(!registrationPassword.test(password), password);
 });
 
-test("Every visible food has bilingual labels, energy and auditable source", () => {
+test("Every visible food has labels, energy and auditable source", () => {
   assert.equal(foods.length, lookup.size);
   assert.ok(foods.filter((f) => !recipe(f)).length >= 300);
   assert.ok(
@@ -112,6 +116,37 @@ test("Every visible food has bilingual labels, energy and auditable source", () 
     assert.ok(valid(initial(f)), f.vi);
     for (const u of f.units)
       assert.ok(u[0] && u[1] && u[2] > 0 && (recipe(f) || u[3]));
+  }
+});
+test("Each language covers all foods, search and mascot milestones", () => {
+  assert.ok(foods.length >= 649);
+  assert.equal(isLang("constructor"), false);
+  for (const l of Object.keys(languages)) {
+    assert.ok(isLang(l));
+    const names = foods.map((f) => f[l].trim());
+    assert.ok(names.every(Boolean));
+    assert.equal(new Set(names).size, foods.length, l);
+    for (const lines of [milestones, miniLines])
+      assert.equal(new Set(lines.map((line) => line[l].trim())).size, 20);
+    const pho = lookup.get("dish026")!;
+    assert.equal(searchFoods(pho[l])[0].id, pho.id);
+  }
+  assert.equal(searchFoods("com tam")[0].id, "dish001");
+  assert.equal(searchFoods("ramen")[0].id, "dish166");
+  assert.notEqual(clean("か"), clean("が"));
+  assert.equal(clean("돼지"), "돼지");
+});
+test("Serving estimates reconcile to USDA ingredients and grams", () => {
+  const dishes = foods.filter((f) => f.parts);
+  assert.ok(dishes.length >= 275);
+  for (const food of dishes) {
+    let sum = 0;
+    for (const [id, grams] of food.parts!) {
+      const ref = lookup.get(id) ?? ingredients[id as keyof typeof ingredients];
+      assert.ok(ref && grams > 0, food.vi);
+      sum += ref.kcal * grams;
+    }
+    assert.equal(kcal(initial(food)), sum / 100, food.vi);
   }
 });
 test("Food-specific portions, fractional quantity, gram basis", () => {

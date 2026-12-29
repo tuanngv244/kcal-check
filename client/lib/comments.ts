@@ -1,3 +1,4 @@
+import { translator } from "./i18n";
 import { type Entry, type Lang, lookup, total } from "./food";
 
 import milestones from "./lines.json";
@@ -14,7 +15,7 @@ export function crossing(before: Entry[], after: Entry[]): Line | undefined {
 }
 export function comment(items: Entry[], l: Lang) {
   const selected = items.filter((e) => e.qty > 0).map((e) => lookup.get(e.id)!);
-  const t = (vi: string, en: string) => (l === "vi" ? vi : en);
+  const t = translator(l);
   if (!selected.length)
     return t(
       "Chọn món đi, Kalo lo phần toán!",
@@ -38,7 +39,7 @@ export function comment(items: Entry[], l: Lang) {
       "All on the plate, all counted!",
     );
   return t(
-    selected[0].vi + " mở màn cho bữa này nhé!",
-    selected[0].en + " is first on the plate!",
-  );
+    "{food} mở màn cho bữa này nhé!",
+    "{food} is first on the plate!",
+  ).replace("{food}", selected[0][l]);
 }

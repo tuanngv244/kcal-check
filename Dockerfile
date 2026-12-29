@@ -6,7 +6,7 @@ RUN npm ci --no-audit --no-fund
 COPY client ./client
 COPY scripts/build-pwa.mjs scripts/service-worker.js ./scripts/
 COPY server ./server
-COPY data/catalog.json ./data/
+COPY data/catalog.json data/ingredients.json ./data/
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund \
     && rm -rf client/.next/cache
 

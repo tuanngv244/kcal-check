@@ -71,6 +71,8 @@ try {
       "/food/170393.webp",
       "/food/170394.webp",
       "/food/168568.webp",
+      "/food/dish289.webp",
+      "/food/dish292.webp",
     ]);
     await p.getByLabel("Tìm món").fill("");
     await click("Thêm Phở bò");
@@ -129,9 +131,9 @@ try {
     await close();
     await p.reload({ waitUntil: "domcontentloaded" });
     await button("Bật âm thanh").waitFor();
-    await click("Chuyển sang tiếng Anh");
+    await p.getByLabel("Ngôn ngữ").selectOption("en");
     await click("Favorite Boiled egg");
-    await click("Switch to Vietnamese");
+    await p.getByLabel("Language").selectOption("vi");
     if (mobile) await p.locator(".mobileBar").click();
     assert.equal(await sum(), "547 kcal");
     await click("Lưu bữa ăn");
@@ -239,6 +241,38 @@ try {
     await click("Dùng mặc định");
     assert.deepEqual(await dishes(), today);
     await close();
+    const language = p.locator(".language select");
+    const search = p.locator(".search input");
+    await click("Tắt âm thanh");
+    await search.fill("com tam");
+    await click("Thêm Cơm tấm sườn trứng");
+    for (const [code, name] of [
+      ["zh", "猪排煎蛋碎米饭"],
+      ["ja", "豚焼肉と卵の砕き米ご飯"],
+      ["ko", "돼지갈비 계란 껌땀"],
+      ["es", "Arroz partido con cerdo y huevo"],
+    ]) {
+      await language.selectOption(code);
+      await search.fill(name);
+      await p.locator("article h3").filter({ hasText: name }).first().waitFor();
+      assert.equal(await p.locator("article h3").first().innerText(), name);
+      await p.locator("article .info").first().click();
+      assert.ok((await p.locator("dialog .source a").count()) > 1);
+      await p.locator("dialog .icon").first().click();
+      assert.equal(await p.evaluate(() => document.documentElement.lang), code);
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth),
+        mobile ? 390 : 1440,
+      );
+    }
+    await p.reload();
+    await p.locator('html[lang="es"]').waitFor();
+    if (mobile) await p.locator(".mobileBar").click();
+    await plate
+      .getByText("Arroz partido con cerdo y huevo", { exact: true })
+      .waitFor();
+    await p.goto(host + "/food/dish026?lang=ja");
+    assert.equal(await p.locator("h1").innerText(), "鶏肉のフォー");
     await p.goto(host + "/food/168878", { waitUntil: "domcontentloaded" });
     await p.getByText(/USDA SR Legacy/).waitFor();
     console.log("OK", mobile ? "mobile" : "desktop");

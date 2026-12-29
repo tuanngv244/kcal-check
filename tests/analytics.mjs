@@ -159,8 +159,8 @@ try {
       throw Error("blocked");
     };
   });
-  await click("Chuyển sang tiếng Anh");
-  await page.getByRole("button", { name: "Switch to Vietnamese" }).waitFor();
+  await page.getByLabel("Ngôn ngữ").selectOption("en");
+  await page.getByLabel("Language").waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "OK",

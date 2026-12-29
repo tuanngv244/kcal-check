@@ -1,3 +1,4 @@
+import { translator } from "./i18n";
 import {
   type Entry,
   type Lang,
@@ -23,7 +24,7 @@ export async function download(items: Entry[], l: Lang) {
   ctx.drawImage(img, 580, 8, 360, 240);
   ctx.fillStyle = "#38291e";
   ctx.font = '800 70px "Baloo 2"';
-  ctx.fillText(l === "vi" ? "Bữa ăn của mình" : "My meal", 54, 102, 525);
+  ctx.fillText(translator(l)("Bữa ăn của mình", "My meal"), 54, 102, 525);
   ctx.fillStyle = "#e6581b";
   ctx.fillText(display(total(items)) + " kcal", 54, 185);
   ctx.fillStyle = "white";

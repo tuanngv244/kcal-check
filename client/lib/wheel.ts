@@ -1,4 +1,4 @@
-import { foods, lookup, recipe } from "./food";
+import { foods, lookup } from "./food";
 
 export const wheelLimit = 10;
 
@@ -10,7 +10,7 @@ export function localDay(date = new Date()) {
 
 export function dailyDishes(day: number) {
   // Shuffle the prepared dishes with a local calendar seed so reloads agree.
-  const dishes = foods.filter(recipe);
+  const dishes = foods.filter((f) => f.cat === "vn");
   let seed = day;
   for (let i = dishes.length - 1; i > 0; i--) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

@@ -1,3 +1,4 @@
+import { translator } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { track } from "../lib/analytics";
 import {
@@ -15,7 +16,7 @@ interface InstallPrompt extends Event {
 }
 
 export function InstallKalo({ l }: { l: Lang }) {
-  const t = (vi: string, en: string) => (l === "vi" ? vi : en);
+  const t = translator(l);
   const title = t("Cài Kalo", "Install Kalo");
   const [installed, setInstalled] = useState(false);
   const [help, setHelp] = useState(false);

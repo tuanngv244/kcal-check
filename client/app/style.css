@@ -439,6 +439,7 @@ article {
   }
 }
 article h3 {
+  overflow-wrap: anywhere;
   font-size: 17px;
   line-height: 1.26;
   padding-right: 21px;
@@ -1343,6 +1344,55 @@ dialog::backdrop {
 }
 @media (display-mode: standalone) {
   .installKalo {
+    display: none;
+  }
+}
+.language {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+.language:focus-within {
+  outline: 2px solid var(--orange);
+}
+.language select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+:lang(ko) .dish h3 {
+  word-break: keep-all;
+}
+@media (min-width: 791px) and (max-width: 900px) {
+  nav button {
+    padding-inline: 6px;
+  }
+  .login {
+    width: 40px;
+    padding: 0;
+  }
+  .login span {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  :lang(es) h1 {
+    font-size: 6.5vw;
+  }
+}
+@media (max-width: 480px) {
+  :is(:lang(ja), :lang(ko), :lang(es)) nav button {
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 390px) {
+  :is(:lang(ja), :lang(ko), :lang(es)) nav svg {
     display: none;
   }
 }

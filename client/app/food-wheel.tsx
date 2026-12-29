@@ -1,3 +1,4 @@
+import { translator } from "../lib/i18n";
 import { asset, miniApp } from "../lib/platform";
 import { track, trackClick } from "../lib/analytics";
 import { useEffect, useRef, useState } from "react";
@@ -9,10 +10,8 @@ import {
   X,
 } from "@phosphor-icons/react";
 import {
-  clean,
+  searchFoods,
   display,
-  foods,
-  index,
   initial,
   kcal,
   lookup,
@@ -42,7 +41,7 @@ export function FoodWheel({
   close,
   add,
 }: Props) {
-  const t = (vi: string, en: string) => (l === "vi" ? vi : en);
+  const t = translator(l);
   const [editing, edit] = useState(false);
   const [day, setDay] = useState(localDay);
   useEffect(() => {
@@ -121,7 +120,7 @@ function SpinGame({
   edit: () => void;
   choose: (food: Food) => void;
 }) {
-  const t = (vi: string, en: string) => (l === "vi" ? vi : en);
+  const t = translator(l);
   const [shareFailed, failShare] = useState(false);
   const rotor = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
@@ -296,14 +295,11 @@ function WheelPicker({
   save,
   cancel,
 }: Pick<Props, "l" | "selection" | "save"> & { cancel: () => void }) {
-  const t = (vi: string, en: string) => (l === "vi" ? vi : en);
+  const t = translator(l);
   const [draft, setDraft] = useState(selection);
   const [query, search] = useState("");
   const list = useRef<HTMLDivElement>(null);
-  const words = clean(query).split(/\s+/);
-  const matches = foods.filter((_, i) =>
-    words.every((word) => index[i].includes(word)),
-  );
+  const matches = searchFoods(query);
   const remove = (id: string) => setDraft(draft.filter((x) => x !== id));
   return (
     <div className="wheelPicker">

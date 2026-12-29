@@ -1,13 +1,25 @@
 "use client";
+import { translator } from "../lib/i18n";
 import { asset, miniApp } from "../lib/platform";
 import { useEffect, useRef, type ReactNode } from "react";
 import { X, ArrowSquareOut } from "@phosphor-icons/react";
-import { type Food, type Lang, recipe, sourceUrl } from "../lib/food";
+import ingredients from "../../data/ingredients.json";
+import {
+  lookup,
+  label,
+  usdaUrl,
+  type Food,
+  type Lang,
+  recipe,
+  sourceUrl,
+} from "../lib/food";
 
 // Category thumbnails use the same ID-based assets as the food cards.
 export const cats = [
   ["all", "Tất cả", "All", ""],
   ["vn", "Món Việt", "Vietnamese", "vn57"],
+  ["world", "Món quốc tế", "World", "dish151"],
+  ["snack", "Ăn vặt", "Snacks", "dish126"],
   ["carb", "Tinh bột", "Carbs", "168878"],
   ["protein", "Đạm", "Protein", "171534"],
   ["veg", "Rau củ", "Veggies", "170379"],
@@ -32,10 +44,10 @@ export function Picture({ food }: { food: Pick<Food, "id"> }) {
 }
 
 export function Source({ food: f, l }: { food: Food; l: Lang }) {
-  const vi = l === "vi";
+  const t = translator(l);
   return (
     <section className="source">
-      <h3>{vi ? "Nguồn dinh dưỡng" : "Nutrition source"}</h3>
+      <h3>{t("Nguồn dinh dưỡng", "Nutrition source")}</h3>
       {miniApp ? (
         <strong>
           {recipe(f) ? f.source : "USDA SR Legacy 04/2018 · " + f.id}
@@ -46,24 +58,55 @@ export function Source({ food: f, l }: { food: Food; l: Lang }) {
           <ArrowSquareOut />
         </a>
       )}
-      <p>
-        {recipe(f)
-          ? vi
-            ? "Tính theo một suất trong tài liệu. Khẩu phần thực tế có thể khác."
-            : "Per serving in the cited recipe. Portions can vary."
-          : f.kcal + " kcal / 100 g · " + f.source}
-      </p>
+      {f.parts ? (
+        <>
+          <p>
+            {t(
+              "Ước tính một phần từ các nguyên liệu tham khảo dưới đây. Công thức thực tế có thể khác.",
+              "Estimated per serving from these reference ingredients. Actual recipes may differ.",
+            )}
+          </p>
+          {f.parts.map(([id, grams]) => {
+            const food = lookup.get(id);
+            const ref = food ?? ingredients[id as keyof typeof ingredients];
+            const name = ref[l];
+            return (
+              <p key={id}>
+                {miniApp ? (
+                  name
+                ) : (
+                  <a href={usdaUrl(id)} rel="noreferrer" target="_blank">
+                    {name}
+                  </a>
+                )}
+                {" · "}
+                {grams} g · {ref.kcal} kcal / 100 g
+              </p>
+            );
+          })}
+        </>
+      ) : (
+        <p>
+          {recipe(f)
+            ? t(
+                "Tính theo một suất trong tài liệu. Khẩu phần thực tế có thể khác.",
+                "Per serving in the cited recipe. Portions can vary.",
+              )
+            : f.kcal + " kcal / 100 g · " + f.source}
+        </p>
+      )}
       {f.id === "vn57" && (
         <p>
-          {vi
-            ? "140 g bánh phở, 97 g thịt bò, 3 g mỡ và 330 ml nước dùng."
-            : "140 g rice noodles, 97 g beef, 3 g fat and 330 ml broth."}
+          {t(
+            "140 g bánh phở, 97 g thịt bò, 3 g mỡ và 330 ml nước dùng.",
+            "140 g rice noodles, 97 g beef, 3 g fat and 330 ml broth.",
+          )}
         </p>
       )}
       {!recipe(f) &&
         f.units.map((u) => (
           <p key={u[1]}>
-            1 {u[vi ? 0 : 1]} = {u[2]} g <small>({u[4]})</small>
+            1 {label(u, l)} = {u[2]} g <small>({u[4]})</small>
           </p>
         ))}
     </section>
@@ -101,7 +144,7 @@ export function Modal({
           <button
             className="icon"
             onClick={close}
-            aria-label={l === "vi" ? "Đóng" : "Close"}
+            aria-label={translator(l)("Đóng", "Close")}
           >
             <X size={21} />
           </button>
