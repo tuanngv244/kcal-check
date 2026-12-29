@@ -1,0 +1,260 @@
+.wheelButton {
+  width: 42px;
+  height: 42px;
+  position: relative;
+}
+.wheelButton span {
+  width: 31px;
+  height: 31px;
+  border: 2px solid #ff952f;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, white 0 18%, #ff952f 20% 26%, transparent 28%),
+    repeating-conic-gradient(
+      from -22.5deg,
+      #ff7956 0 45deg,
+      #ffd763 45deg 90deg,
+      #69c9ac 90deg 135deg,
+      #ffe9af 135deg 180deg
+    );
+  box-shadow:
+    inset 0 0 0 1px #fff7d4,
+    0 2px #d95919;
+  transition: transform 0.6s ease-out;
+}
+.wheelButton:hover span {
+  transform: rotate(135deg);
+}
+.wheelButton:after,
+.wheelPointer:before {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 12px;
+  top: 0;
+  background: #eb4028;
+  border-radius: 50% 50% 50% 3px;
+  transform: rotate(-45deg);
+  box-shadow: 0 0 0 1.5px white;
+}
+.wheelTools,
+.wheelWinner,
+.wheelActions,
+.wheelPicked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wheelTools {
+  justify-content: space-between;
+  font-size: 14px;
+  color: #766055;
+}
+.wheelTools button {
+  min-height: 34px;
+  gap: 5px;
+}
+.wheelStage {
+  position: relative;
+  isolation: isolate;
+  padding: 26px 0 24px;
+}
+.wheelStage:before {
+  content: "";
+  position: absolute;
+  inset: -4px -20px;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 10% 20%, #ffbf49 3px, transparent 4px),
+    radial-gradient(circle at 86% 9%, #ff9f7c 4px, transparent 5px),
+    radial-gradient(circle at 7% 69%, #80c49c 3px, transparent 4px),
+    radial-gradient(circle at 87% 85%, #ffbd4a 4px, transparent 5px),
+    radial-gradient(ellipse closest-side, #ffce62 40%, #fff7df 83%, transparent);
+}
+.wheelRim {
+  position: relative;
+  margin: auto;
+  width: min(94%, 42dvh, 346px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#ffb93b, #ff8a29);
+  box-shadow:
+    0 5px #e66222,
+    0 12px 18px -5px #b8612055,
+    inset 0 2px 2px #ffdf83;
+}
+.wheelRim:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    #fff9d0 0deg 2deg,
+    transparent 2deg 12deg
+  );
+  mask: radial-gradient(
+    closest-side,
+    transparent 93%,
+    black 94% 96%,
+    transparent 97%
+  );
+}
+.wheelRotor {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #fffbed,
+    0 0 0 5px #d8802899;
+  overflow: hidden;
+}
+.wheelSlice i {
+  position: absolute;
+  width: 2px;
+  background: #fff8df;
+  height: 50%;
+  left: calc(50% - 1px);
+  transform-origin: bottom;
+}
+.wheelSlice img {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px #88401533;
+  aspect-ratio: 1;
+}
+.wheelHub {
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  border: 4px solid #ffaf36;
+  background: #fffdf2 url(/kalo.webp) 44% center / 155% auto no-repeat;
+  box-shadow:
+    0 3px 0 #df7322,
+    0 5px 12px #97430955,
+    inset 0 0 0 3px white;
+}
+.wheelPointer {
+  position: absolute;
+  top: -4%;
+  width: 10%;
+  height: 10%;
+  left: 45%;
+}
+.wheelPointer:before {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle, white 0 18%, transparent 21%),
+    linear-gradient(45deg, #e63e1e, #ff7453);
+  box-shadow:
+    0 0 0 3px white,
+    -3px 4px 6px #96320866;
+}
+.wheelWinner {
+  padding: 5px 12px;
+  background: #fff5e6;
+  border-radius: 16px;
+  margin: 0 0 14px;
+  animation: wheelWin 0.32s ease-out;
+}
+.wheelWinner strong {
+  color: var(--text);
+  white-space: nowrap;
+  margin-left: auto;
+}
+.wheelWinner .photo {
+  width: 50px;
+  mix-blend-mode: multiply;
+}
+@keyframes wheelWin {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+  }
+}
+.wheelActions button {
+  flex: 1;
+  padding: 0 8px;
+}
+.wheelActions .again {
+  flex: 0.68;
+  border-radius: 15px;
+  background: #fff0e4;
+  color: var(--text);
+  height: 48px;
+}
+.wheelOptions {
+  height: min(38dvh, 340px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 10px 0 18px;
+}
+.wheelOptions button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 54px;
+  border-radius: 14px;
+  padding: 5px 12px;
+  text-align: left;
+}
+.wheelOptions button:focus-visible {
+  outline-offset: -3px;
+}
+.wheelOptions .photo {
+  width: 44px;
+  mix-blend-mode: multiply;
+}
+.wheelOptions svg {
+  margin-left: auto;
+}
+.wheelOptions button:hover:enabled {
+  background: #fff8ee;
+}
+.wheelOptions button[aria-pressed="true"] {
+  background: #fff0e4;
+  color: var(--text);
+}
+.wheelPicked {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.wheelPicked button {
+  position: relative;
+  width: 40px;
+}
+.wheelPicked svg {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  background: #86503c;
+  color: white;
+  padding: 2px;
+  font-size: 14px;
+  border-radius: 50%;
+}
+@media (max-height: 640px) {
+  .wheelRim {
+    width: min(94%, 36dvh);
+  }
+  .wheelStage {
+    padding-block: 18px;
+  }
+  .wheelOptions {
+    height: 29dvh;
+  }
+}
+@media (max-width: 370px) {
+  .wheelTools,
+  .wheelActions button {
+    font-size: 13px;
+  }
+  .wheelButton {
+    width: 37px;
+  }
+  .wheelTools {
+    gap: 5px;
+  }
+}

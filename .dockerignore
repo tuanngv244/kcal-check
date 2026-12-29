@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!client/app/**
+!client/lib/**
+!client/public/**
+!client/tsconfig.json
+!client/next.config.mjs
+!server/account.ts
+!server/schema.sql
+!scripts/run.mjs
+!data/catalog.json
+**/.DS_Store
+**/.env*

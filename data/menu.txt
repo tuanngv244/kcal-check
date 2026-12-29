@@ -1,0 +1,299 @@
+#featured
+vn57 vn Phở bò|Beef pho
+vn62 vn Bánh mì thịt|Bánh mì sandwich
+168878 carb Cơm trắng|White rice
+173424 protein Trứng gà luộc|Boiled egg
+171534 protein Ức gà nướng|Grilled chicken breast
+173944 fruit Chuối|Banana
+170379 veg Bông cải xanh|Broccoli
+171890 drink Cà phê đen|Black coffee
+175168 protein Cá hồi nướng|Baked salmon
+171705 fruit Quả bơ|Avocado
+171688 fruit Táo|Apple
+vn47 vn Bún chả|Pork & vermicelli
+174987 carb Bánh sừng bò|Butter croissant
+172217 drink Sữa nguyên kem|Whole milk
+168482 carb Khoai lang sống|Raw sweet potato
+167762 fruit Dâu tây|Strawberry
+#vn
+vn52 Bún riêu cua|Crab noodle soup
+vn53 Cháo gà|Chicken congee
+vn58 Bánh bao thịt|Steamed pork bun
+vn60 Bánh cuốn chả|Rice rolls with pork
+vn63 Bánh mì ốp la|Egg bánh mì
+vn50 Bún đậu mắm tôm|Tofu & vermicelli
+vn59 Bánh chưng|Sticky rice cake
+vn51 Bún ốc|Snail noodle soup
+vn56 Mì thịt bò|Beef egg noodles
+vn61 Bánh giò|Pork rice dumpling
+vn49 Bún sườn dọc mùng|Pork rib noodle soup
+vn55 Miến lươn|Eel glass noodles
+vn67 Bánh rán đường|Sugar fritter
+#fruit
+169910 Xoài|Mango
+167765 Dưa hấu|Watermelon
+169105 Quýt|Tangerine
+169086 Vải|Lychee
+169089 Nhãn|Longan
+169926 Đu đủ|Papaya
+173044 Ổi|Guava
+174687 Mít|Jackfruit
+168153 Kiwi xanh|Green kiwi
+174683 Nho đỏ hoặc xanh|Red or green grapes
+169118 Lê|Pear
+171711 Việt quất|Blueberries
+167754 Bưởi|Pomelo
+167755 Mâm xôi đỏ|Raspberries
+167759 Hồng xiêm|Sapodilla
+167761 Mãng cầu xiêm|Soursop
+167763 Me|Tamarind
+168150 Trâm|Java plum
+168151 Táo tàu tươi|Fresh jujube
+168154 Quất|Kumquat
+168155 Chanh xanh|Lime
+168163 Mộc qua|Quince
+168175 Na|Sugar apple
+168176 Ổi dứa|Feijoa
+168177 Lê châu Á|Asian pear
+168195 Quýt Clementine|Clementine
+168211 Kiwi vàng SunGold|SunGold kiwi
+169092 Dưa lưới|Cantaloupe
+169093 Dưa Casaba|Casaba melon
+169108 Chanh dây tím|Purple passion fruit
+169134 Lựu|Pomegranate
+169911 Dưa lê|Honeydew melon
+169913 Dâu tằm|Mulberries
+169914 Đào trơn|Nectarine
+169928 Đào vàng|Yellow peach
+169941 Hồng Nhật|Japanese persimmon
+169949 Mận|Plum
+171686 Sơ ri|Acerola
+171697 Mơ|Apricot
+171714 Sa kê|Breadfruit
+171715 Khế|Starfruit
+171719 Anh đào ngọt|Sweet cherries
+171722 Nam việt quất|Cranberry
+171727 Cơm cháy đen|Elderberry
+173021 Sung ngọt|Fig
+173030 Lý gai|Gooseberry
+173043 Tầm bóp|Cape gooseberry
+173946 Mâm xôi đen|Blackberries
+173954 Anh đào chua|Sour cherries
+173963 Lý chua đen|Blackcurrants
+170169 Cùi dừa|Coconut meat
+#veg
+169967 Bông cải xanh luộc|Boiled broccoli
+170393+170394 Cà rốt|Carrots
+169301+169302 Rau muống|Water spinach
+168409 Dưa leo nguyên vỏ|Unpeeled cucumber
+169225 Dưa leo gọt vỏ|Peeled cucumber
+169975+169976 Bắp cải|Cabbage
+168462+168463 Cải bó xôi|Spinach
+170390+170391 Cải thìa|Bok choy
+169986+170397 Súp lơ trắng|Cauliflower
+169957+169137 Giá đỗ|Mung bean sprouts
+169228+169229 Cà tím|Eggplant
+168448+168449 Bí đỏ|Pumpkin
+169250+168430 Củ sen|Lotus root
+169291+169292 Bí ngòi|Zucchini
+170000+170001 Hành tây|Onion
+169251+169252 Nấm mỡ|White mushrooms
+170402+170403 Su su|Chayote
+168393+168394 Khổ qua|Bitter melon
+168385+169202 Rau dền|Amaranth leaves
+169205+168386 Atisô|Artichoke
+168389 Măng tây|Asparagus
+168407+168408 Cải xoong vườn|Garden cress
+168414+168415 Mướp|Sponge gourd
+168416+168417 Lá chùm ngây|Moringa leaves
+168419+168420 Rau đay|Jute leaves
+168421+169238 Cải xoăn|Kale
+168424+168425 Su hào|Kohlrabi
+168429 Xà lách bơ|Butter lettuce
+168431 Xà lách đỏ|Red lettuce
+168434 Nấm mỡ nâu|Cremini
+168451+168452 Củ cải trắng|Daikon
+168457 Tảo bẹ|Kelp
+168458 Rong biển tươi|Laver
+168459 Hoa điên điển|Sesbania flowers
+168568 Cà rốt baby|Baby carrots
+168573 Sả|Lemongrass
+168576 Ớt Jalapeño|Jalapeño
+168580 Nấm bào ngư|Oyster mushrooms
+168583 Củ wasabi|Wasabi root
+169145 Củ dền|Beetroot
+169210+169211 Măng|Bamboo shoots
+169222+169223 Đậu đũa|Yardlong beans
+169230 Tỏi|Garlic
+169231 Gừng|Ginger
+169232+169233 Bầu|Bottle gourd
+169237 Mộc nhĩ|Wood ear
+169242 Nấm hương tươi|Fresh shiitake
+169246+168426 Tỏi tây|Leek
+169247 Xà lách Romaine|Romaine lettuce
+169248 Xà lách Mỹ|Iceberg lettuce
+169249 Xà lách lá xanh|Green lettuce
+169255 Nấm Portobello|Portobello
+169256+169257 Cải bẹ xanh|Mustard greens
+169260+169261 Đậu bắp|Okra
+169270+169271 Bông bí|Pumpkin flowers
+169272+168447 Lá bí|Pumpkin leaves
+169274+169275 Rau sam|Purslane
+169276 Củ cải đỏ|Red radish
+169282+169283 Đậu nành xanh|Green soybeans
+169303 Rau lang|Sweet potato leaves
+169382 Nấm kim châm|Enoki mushrooms
+169383 Ớt chuông vàng|Yellow bell pepper
+169385 Củ thì là|Fennel
+169387 Rau rocket|Arugula
+169404 Cải làn|Chinese broccoli
+169961+169141 Đậu cô ve|Green beans
+169977+169978 Bắp cải tím|Red cabbage
+169979+169980 Cải thảo|Napa cabbage
+169988+169989 Cần tây|Celery
+169994 Hẹ Tây|Chives
+169997 Rau mùi|Cilantro
+170005 Hành lá|Scallions
+170068 Cải xoong|Watercress
+170069+170475 Bí đao|Wax gourd
+170073+170074 Củ đậu|Jicama
+170096 Cà chua vàng|Yellow tomato
+170106 Ớt đỏ|Red chili
+170108+170110 Ớt chuông đỏ|Red bell pepper
+170383+169971 Cải tí hon|Brussels sprouts
+170419+170420 Đậu Hà Lan|Peas
+170427+170428 Ớt chuông xanh|Green pepper
+170474 Mồng tơi|Malabar spinach
+170496 Rong wakame|Wakame
+170499 Hành tím|Shallot
+#carb
+169704 Cơm gạo lứt|Brown rice
+169711 Xôi trắng|Sticky rice
+168914 Bún gạo chín|Cooked rice noodles
+169705 Yến mạch khô|Dry oats
+169998+169999 Ngô ngọt vàng|Yellow sweet corn
+168538+168539 Ngô ngọt trắng|White sweet corn
+170028 Khoai tây trắng sống|Raw white potato
+169985 Sắn sống|Raw cassava
+169308 Khoai môn sống|Raw taro
+168871 Kê nấu chín|Cooked millet
+168873 Cám yến mạch nấu|Cooked oat bran
+168874 Diêm mạch khô|Dry quinoa
+168917 Diêm mạch chín|Cooked quinoa
+168877 Gạo trắng hạt dài|Dry long grain rice
+168883 Gạo nếp|Glutinous rice, dry
+169703 Gạo lứt hạt dài|Dry brown rice
+168897 Cơm gạo hoang|Cooked wild rice
+168907 Mì soba chín|Cooked soba
+168909 Mì somen chín|Cooked somen
+168910 Mì Ý nguyên cám chín|Cooked whole wheat pasta
+168926 Mì trứng chín|Cooked egg noodles
+168928 Mì Ý chín|Cooked pasta
+169700 Couscous chín|Cooked couscous
+170284 Lúa mạch khô|Dry pearl barley
+170285 Lúa mạch nấu chín|Cooked pearl barley
+170287 Bulgur chín|Cooked bulgur
+170683 Hạt dền nấu chín|Cooked amaranth
+169746 Lúa mì spelt chín|Cooked spelt
+#drink
+170174 Nước dừa tươi|Fresh coconut water
+169098 Nước cam tươi|Fresh orange juice
+171917 Trà xanh|Green tea
+173227 Trà đen|Black tea
+174158 Nước đóng chai|Bottled water
+171891 Cà phê espresso|Espresso
+171889 Cà phê khử caffeine|Decaf coffee
+171277 Ca cao nóng|Hot chocolate
+170879 Sữa sô cô la|Chocolate milk
+167747 Nước cốt chanh vàng|Lemon juice
+168156 Nước cốt chanh xanh|Lime juice
+169109 Nước chanh dây tím|Passion fruit juice
+169925 Nước quýt|Tangerine juice
+171687 Nước sơ ri|Acerola juice
+167774 Nước bưởi chùm hồng|Pink grapefruit juice
+#protein
+173423 Trứng ốp la|Fried egg
+172185 Trứng cuộn|Omelet
+172186 Trứng chần|Poached egg
+172187 Trứng bác|Scrambled eggs
+172388 Đùi gà quay bỏ da|Roasted skinless thigh
+172392 Cánh gà quay bỏ da|Roasted skinless wing
+167812 Ba chỉ heo sống|Raw pork belly
+174030 Bò xay 90% nạc sống|Raw lean ground beef
+171794 Bò xay 90% nạc áp chảo|Pan-browned lean beef
+171971 Tôm hấp|Steamed shrimp
+174210 Tôm sống|Raw shrimp
+174223 Mực sống|Raw squid
+171982 Mực chiên|Fried squid
+174218 Bạch tuộc sống|Raw octopus
+174219 Hàu Thái Bình Dương sống|Raw Pacific oyster
+174220 Sò điệp sống|Raw scallops
+174214 Nghêu sống|Raw clams
+174215 Mực nang sống|Raw cuttlefish
+174216 Vẹm xanh biển sống|Raw blue mussels
+174204 Ghẹ xanh sống|Raw blue crab
+174208 Tôm hùm Bắc Mỹ sống|Raw northern lobster
+175176/175177 Cá rô phi|Tilapia
+171952/174185 Cá chép|Carp
+171955/171956 Cá tuyết Đại Tây Dương|Atlantic cod
+171962/171963 Cá mú|Grouper
+173675/171995 Cá măng sữa|Milkfish
+173686/171998 Cá hồi hoang dã|Wild Atlantic salmon
+173698/173699 Cá hồng|Snapper
+173703/173704 Cá kiếm|Swordfish
+173706/173707 Cá ngừ vây xanh|Bluefin tuna
+174193/174194 Lươn|Eel
+174196/174197 Cá bơn|Flatfish
+172006 Cá ngừ vây vàng nướng|Baked yellowfin tuna
+#other
+171284 Sữa chua nguyên kem|Whole milk yogurt
+170886 Sữa chua ít béo|Low fat yogurt
+171304 Sữa chua Hy Lạp|Greek yogurt
+170894 Sữa chua Hy Lạp tách béo|Nonfat Greek yogurt
+173414 Phô mai Cheddar|Cheddar
+173418 Phô mai kem|Cream cheese
+173420 Phô mai Feta|Feta
+172177 Phô mai Brie|Brie
+171241 Phô mai Gouda|Gouda
+171251 Phô mai Thụy Sĩ|Swiss cheese
+173430 Bơ lạt|Unsalted butter
+173410 Bơ mặn|Salted butter
+170859 Kem béo|Heavy cream
+171257 Kem chua|Sour cream
+168591 Hạt sen tươi|Fresh lotus seeds
+170158 Hạnh nhân rang|Roasted almonds
+170162 Hạt điều sống|Raw cashews
+170571 Hạt điều rang|Roasted cashews
+170178 Hạt mắc ca sống|Raw macadamias
+170179 Hạt mắc ca rang|Roasted macadamias
+170184 Hạt dẻ cười sống|Raw pistachios
+170185 Hạt dẻ cười rang|Roasted pistachios
+170557 Nhân hạt bí rang|Roasted pumpkin kernels
+170563 Nhân hướng dương rang|Roasted sunflower seeds
+172430 Lạc sống|Raw peanuts
+173806 Lạc rang|Roasted peanuts
+172420+172421 Đậu lăng|Lentils
+173727+173728 Đậu đỏ|Adzuki beans
+173734+173735 Đậu đen|Black beans
+173756+173757 Đậu gà|Chickpeas
+174256+174257 Đậu xanh|Mung beans
+169640 Mật ong|Honey
+169655 Đường cát|Granulated sugar
+170273 Sô cô la đen 70–85%|Dark chocolate 70–85%
+171275 Sữa đặc có đường|Sweetened condensed milk
+171413 Dầu ô liu|Olive oil
+174531 Nước mắm|Fish sauce
+#protein
+172451 Đậu phụ chiên|Fried tofu
+172475 Đậu phụ cứng (canxi sulfat)|Firm tofu (calcium sulfate)
+#fruit
+169097 Cam|Orange
+169124 Dứa|Pineapple
+#veg
+170457 Cà chua|Tomato
+#carb
+172675 Bánh mì Pháp|French bread
+172688 Bánh mì nguyên cám|Whole wheat bread
+174924 Bánh mì trắng|White bread
+174925 Bánh mì trắng nướng|White toast
+170317 Pizza phô mai đông lạnh nướng|Baked frozen cheese pizza

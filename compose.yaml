@@ -1,0 +1,49 @@
+name: kalo
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kalo
+      POSTGRES_PASSWORD: ${KALO_POSTGRES_PASSWORD:?Run deploy.sh first}
+      KALO_DB_PASSWORD: ${KALO_DB_PASSWORD:?Run deploy.sh first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./server/init-db.sql:/docker-entrypoint-initdb.d/10-kalo.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "kalo"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 10s
+
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://kalo:${KALO_DB_PASSWORD:?Run deploy.sh first}@db:5432/kalo
+      KALO_ADMIN_ID: ${KALO_ADMIN_ID:-}
+    ports:
+      - "${KALO_BIND:-0.0.0.0}:${KALO_PORT:-3190}:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          Promise.all(['/', '/api/account'].map(async path => {
+            const res = await fetch('http://127.0.0.1:3000' + path);
+            if (!res.ok) throw Error(String(res.status));
+            await res.text();
+          })).catch(() => process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:

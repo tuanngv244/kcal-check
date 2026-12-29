@@ -1,0 +1,645 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import {
+  Calculator,
+  CalendarDots,
+  BookmarkSimple,
+  Globe,
+  UserCircle,
+  Heart,
+  MagnifyingGlass,
+  Plus,
+  Minus,
+  ForkKnife,
+  CaretDown,
+  CaretRight,
+  CaretLeft,
+  Trash,
+  ShareNetwork,
+  SpeakerHigh,
+  X,
+  SquaresFour,
+  Fire,
+  Info,
+  SpeakerSlash,
+  Check,
+  ArrowUp,
+  StarFour,
+} from "@phosphor-icons/react";
+import {
+  foods,
+  lookup,
+  initial,
+  kcal,
+  display,
+  total,
+  amount,
+  units,
+  label,
+  clean,
+  index,
+  valid,
+  recipe,
+  type Food,
+  type Entry,
+  type Lang,
+  type Meal,
+} from "../lib/food";
+import { Mascot } from "./mascot";
+import { FoodWheel } from "./food-wheel";
+import { wheelSelection } from "../lib/wheel";
+import { useFeedback } from "./use-feedback";
+import { comment } from "../lib/comments";
+import { cats, Picture, Source, Modal } from "./components";
+import Account, { type Panel } from "./account";
+
+export default function Home() {
+  const [l, lang] = useState<Lang>("vi");
+  const t = (vi: string, en: string) => (l === "vi" ? vi : en);
+  const [ready, init] = useState(false),
+    [plate, set] = useState<Entry[]>([]),
+    [fav, star] = useState<string[]>([]);
+  const { muted, mute, toggle, respond, clear, reaction, speech } =
+    useFeedback(l);
+  const [cat, category] = useState("all"),
+    [q, search] = useState(""),
+    [limit, more] = useState(16);
+  const [detail, view] = useState<Food>(),
+    [wheelOpen, showWheel] = useState(false),
+    [wheel, setWheel] = useState<string[]>([]),
+    [sheet, show] = useState(false),
+    [panel, open] = useState<Panel>("");
+  const [account, login] = useState<{
+    email: string;
+    admin: boolean;
+    meals: Meal[];
+  }>();
+  const [scroll, scrolled] = useState(false),
+    [last, end] = useState(false);
+
+  const bar = useRef<HTMLDivElement>(null),
+    input = useRef<HTMLInputElement>(null);
+  function measure() {
+    const a = bar.current!;
+    scrolled(a.scrollLeft > 4);
+    end(a.scrollWidth - a.clientWidth - a.scrollLeft < 5);
+  }
+  useEffect(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem("kalo1") || "{}");
+      if (s.l === "en") lang("en");
+      if (Array.isArray(s.plate) && s.plate.every(valid)) set(s.plate);
+      if (Array.isArray(s.fav)) star(s.fav);
+      setWheel(wheelSelection(s.wheel));
+      if (s.muted === true || (s.muted === undefined && s.level === 0))
+        mute(true);
+    } catch {}
+    init(true);
+    fetch("/api/account")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((a) => {
+        if (a?.email) login(a);
+      })
+      .catch(() => {});
+    const key = (e: KeyboardEvent) => {
+      if (
+        e.key === "/" &&
+        !document.querySelector("dialog") &&
+        document.activeElement?.tagName !== "INPUT"
+      ) {
+        e.preventDefault();
+        input.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", key);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  useEffect(() => {
+    if (ready) {
+      document.documentElement.lang = l;
+      measure();
+      try {
+        localStorage.setItem(
+          "kalo1",
+          JSON.stringify({ plate, l, fav, muted, wheel }),
+        );
+      } catch {}
+    }
+  }, [ready, plate, l, fav, muted, wheel]);
+  const filter = clean(q);
+  const matches = foods.filter(
+    (f, i) =>
+      (cat === "all" ||
+        f.cat === cat ||
+        (cat === "fav" && fav.includes(f.id))) &&
+      filter.split(/\s+/).every((word) => index[i].includes(word)),
+  );
+  const sum = display(total(plate)),
+    has = plate.some((e) => e.qty > 0);
+  function update(entry: Entry, pick = false) {
+    if (!valid(entry)) return;
+    const next = plate.some((e) => e.id === entry.id)
+      ? plate.map((e) => (e.id === entry.id ? entry : e))
+      : [...plate, entry];
+    if (total(next) < total(plate)) clear();
+    else respond(plate, next, pick);
+    set(next);
+  }
+  function remove(id: string) {
+    clear();
+    set((old) => old.filter((e) => e.id !== id));
+  }
+  function add(f: Food) {
+    const old = plate.find((e) => e.id === f.id);
+    update(
+      old
+        ? { ...old, qty: old.qty + (units(f)[old.unit][0] === "g" ? 100 : 1) }
+        : initial(f),
+      true,
+    );
+  }
+  const reset = () => {
+    category("all");
+    search("");
+    more(16);
+    bar.current?.scrollTo({ left: 0 });
+  };
+  const panelTitle = t("Đĩa của bạn", "Your plate");
+  const accountTitle = account
+    ? t("Tài khoản", "Account")
+    : t("Đăng nhập", "Sign in");
+  const wheelTitle = t("Vòng quay món ăn", "Food wheel");
+  const contents = (
+    <>
+      <div className="row plateTitle">
+        <ForkKnife size={25} weight="bold" />
+        <h2>{panelTitle}</h2>
+        <span className="badge">
+          {plate.length} {t("món", plate.length === 1 ? "item" : "items")}
+        </span>
+        {plate.length > 0 && (
+          <button
+            className="icon"
+            onClick={() => open("clear")}
+            aria-label={t("Xóa hết", "Clear plate")}
+          >
+            <Trash size={20} />
+          </button>
+        )}
+      </div>
+      {!plate.length ? (
+        <div className="empty">
+          <img src="/plate.webp" alt="" />
+          <h3>{t("Đĩa còn trống", "Your plate is empty")}</h3>
+          <p>
+            {t("Nhấn dấu ", "Tap ")}
+            <b>+</b>
+            {t(" để thêm món nhé!", " to add some food!")}
+          </p>
+        </div>
+      ) : (
+        <div className="entries">
+          {plate.map((e) => {
+            const f = lookup.get(e.id)!,
+              opts = units(f),
+              step = opts[e.unit][0] === "g" ? 10 : 1;
+            return (
+              <div className="entry" key={e.id}>
+                <div className="row">
+                  <button className="entryName" onClick={() => view(f)}>
+                    {f[l]}
+                  </button>
+                  <strong>{display(kcal(e))} kcal</strong>
+                  <button
+                    className="icon"
+                    aria-label={t("Bỏ ", "Remove ") + f[l]}
+                    onClick={() => remove(e.id)}
+                  >
+                    <X />
+                  </button>
+                </div>
+                <div className="controls">
+                  <button
+                    aria-label={t("Giảm ", "Decrease ") + f[l]}
+                    onClick={() =>
+                      e.qty <= step
+                        ? remove(e.id)
+                        : update({ ...e, qty: e.qty - step })
+                    }
+                  >
+                    <Minus weight="bold" />
+                  </button>
+                  <input
+                    aria-label={t("Số lượng ", "Quantity ") + f[l]}
+                    type="number"
+                    step="any"
+                    min={0}
+                    value={e.qty || ""}
+                    placeholder="0"
+                    onChange={(ev) =>
+                      update({ ...e, qty: Number(ev.target.value) })
+                    }
+                    onFocus={(ev) => ev.target.select()}
+                  />
+                  <button
+                    aria-label={t("Tăng ", "Increase ") + f[l]}
+                    onClick={() => update({ ...e, qty: e.qty + step }, true)}
+                  >
+                    <Plus weight="bold" />
+                  </button>
+                  <select
+                    aria-label={t("Đơn vị ", "Unit ") + f[l]}
+                    value={e.unit}
+                    onChange={(ev) => {
+                      const unit = Number(ev.target.value);
+                      update({
+                        ...e,
+                        unit,
+                        qty:
+                          opts[unit][0] === "g"
+                            ? Number(amount(e).toFixed(3))
+                            : 1,
+                      });
+                    }}
+                  >
+                    {opts.map((o, i) => (
+                      <option key={i} value={i}>
+                        {label(o, l)}
+                      </option>
+                    ))}
+                  </select>
+                  {!recipe(f) && step === 1 && (
+                    <small>≈ {+amount(e).toFixed(1)} g</small>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div className="row total">
+        <Fire size={23} weight="fill" />
+        {t("Tổng cộng", "Total")}
+        <strong key={sum} aria-live="polite">
+          {sum} <small>kcal</small>
+        </strong>
+      </div>
+      <div className="actions">
+        <button
+          className="primary"
+          disabled={!has}
+          onClick={() => open("save")}
+        >
+          <BookmarkSimple size={21} weight="bold" />
+          {t("Lưu bữa ăn", "Save meal")}
+        </button>
+        <button
+          className="share"
+          disabled={!has}
+          aria-label={t("Chia sẻ", "Share")}
+          onClick={() => open("share")}
+        >
+          <ShareNetwork size={22} weight="bold" />
+        </button>
+      </div>
+    </>
+  );
+  return (
+    <>
+      <header>
+        <div className="wrap row">
+          <button className="brand" onClick={reset}>
+            <span />
+            Kalo
+          </button>
+          <nav>
+            <button className="current" onClick={reset}>
+              <Calculator weight="fill" />
+              {t("Tính kcal", "Calculator")}
+            </button>
+            <button onClick={() => open("saved")}>
+              <BookmarkSimple />
+              {t("Đã lưu", "Saved meals")}
+            </button>
+            <button onClick={() => open("calendar")}>
+              <CalendarDots />
+              {t("Lịch ăn", "Meal plan")}
+            </button>
+          </nav>
+          <div className="right">
+            <button
+              className="sound"
+              onClick={toggle}
+              title={
+                muted
+                  ? t("Bật âm thanh", "Turn sound on")
+                  : t("Tắt âm thanh", "Mute sound")
+              }
+              aria-label={
+                muted
+                  ? t("Bật âm thanh", "Turn sound on")
+                  : t("Tắt âm thanh", "Mute sound")
+              }
+            >
+              {muted ? <SpeakerSlash /> : <SpeakerHigh />}
+            </button>
+            <button
+              className="language"
+              aria-label={t("Chuyển sang tiếng Anh", "Switch to Vietnamese")}
+              onClick={() => lang(l === "vi" ? "en" : "vi")}
+            >
+              <Globe />
+              {l.toUpperCase()}
+              <CaretDown size={13} weight="bold" />
+            </button>
+            <button
+              className="wheelButton"
+              aria-label={wheelTitle}
+              title={wheelTitle}
+              aria-haspopup="dialog"
+              onClick={() => showWheel(true)}
+            >
+              <span aria-hidden="true" />
+            </button>
+            <button
+              className="primary login"
+              aria-label={accountTitle}
+              onClick={() => open("profile")}
+            >
+              <UserCircle />
+              <span>{accountTitle}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="wrap">
+        <section className="hero">
+          <div className="copy">
+            <h1>
+              {t("Hôm nay ", "What’s ")}
+              <em>{t("ăn gì?", "cooking?")}</em>
+            </h1>
+            <p aria-live="polite">{comment(plate, l)}</p>
+            <div className="search">
+              <MagnifyingGlass size={24} weight="bold" />
+              <input
+                ref={input}
+                type="text"
+                placeholder={t(
+                  "Tìm món ăn, đồ uống, nguyên liệu...",
+                  "Search foods, drinks, ingredients...",
+                )}
+                aria-label={t("Tìm món", "Search foods")}
+                value={q}
+                onChange={(e) => {
+                  search(e.target.value);
+                  more(16);
+                }}
+              />
+              {q ? (
+                <button
+                  className="icon"
+                  aria-label={t("Xóa tìm kiếm", "Clear search")}
+                  onClick={() => search("")}
+                >
+                  <X />
+                </button>
+              ) : (
+                <kbd>/</kbd>
+              )}
+            </div>
+          </div>
+          <div className="art" aria-hidden>
+            <i />
+            <StarFour className="one" weight="fill" />
+            <StarFour className="two" weight="fill" />
+            <StarFour className="three" weight="fill" />
+            <Mascot reaction={reaction} />
+          </div>
+        </section>
+        <div className="workspace">
+          <section className="menu">
+            <div className="categories">
+              {scroll && (
+                <button
+                  className="slide prev"
+                  aria-label={t("Trước", "Previous")}
+                  onClick={() =>
+                    bar.current?.scrollBy({ left: -360, behavior: "smooth" })
+                  }
+                >
+                  <CaretLeft weight="bold" />
+                </button>
+              )}
+              <div className="track" ref={bar} onScroll={measure}>
+                {cats.map(([key, vi, en, iconId]) => (
+                  <button
+                    aria-pressed={key === cat}
+                    key={key}
+                    onClick={(e) => {
+                      category(key);
+                      more(16);
+                      e.currentTarget.scrollIntoView({
+                        inline: "center",
+                        block: "nearest",
+                        behavior: "smooth",
+                      });
+                    }}
+                  >
+                    {iconId ? (
+                      <Picture food={{ id: iconId }} />
+                    ) : key === "fav" ? (
+                      <img
+                        alt=""
+                        className="photo"
+                        src="/favorite.webp"
+                        width={24}
+                        height={24}
+                      />
+                    ) : (
+                      <SquaresFour weight="fill" size={19} />
+                    )}
+                    {t(vi, en)}
+                  </button>
+                ))}
+              </div>
+              {!last && (
+                <button
+                  className="slide"
+                  aria-label={t("Thêm nhóm món", "More categories")}
+                  onClick={() =>
+                    bar.current?.scrollBy({ left: 360, behavior: "smooth" })
+                  }
+                >
+                  <CaretRight weight="bold" />
+                </button>
+              )}
+            </div>
+            <div className="grid">
+              {matches.slice(0, limit).map((f) => {
+                const e = initial(f),
+                  selected = plate.find((v) => v.id === f.id),
+                  liked = fav.includes(f.id);
+                return (
+                  <article key={f.id} className={selected ? "selected" : ""}>
+                    <button
+                      className="dish"
+                      onClick={() => add(f)}
+                      aria-label={t("Thêm ", "Add ") + f[l]}
+                    >
+                      <div className="image">
+                        <Picture food={f} />
+                      </div>
+                      <h3>{f[l]}</h3>
+                      <span className="nutrition">
+                        <b>{display(kcal(e))} kcal</b> / {e.qty}{" "}
+                        {label(units(f)[e.unit], l)}
+                      </span>
+                      <span className="plus">
+                        {selected ? (
+                          <Check weight="bold" />
+                        ) : (
+                          <Plus weight="bold" />
+                        )}
+                      </span>
+                    </button>
+                    <button
+                      className="heart"
+                      aria-pressed={liked}
+                      aria-label={t("Yêu thích ", "Favorite ") + f[l]}
+                      onClick={() =>
+                        star(
+                          liked
+                            ? fav.filter((id) => id !== f.id)
+                            : [...fav, f.id],
+                        )
+                      }
+                    >
+                      <Heart weight={liked ? "fill" : "bold"} />
+                    </button>
+                    <button
+                      className="info"
+                      title={t("Xem nguồn và khẩu phần", "Source and portions")}
+                      aria-label={t("Nguồn ", "Source ") + f[l]}
+                      onClick={() => view(f)}
+                    >
+                      <Info />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+            {!matches.length ? (
+              <div className="none">
+                <h2>
+                  {cat === "fav" && !fav.length
+                    ? t(
+                        "Nhấn trái tim để lưu món yêu thích",
+                        "Tap a heart to save favorites",
+                      )
+                    : t("Không tìm thấy món", "No matches")}
+                </h2>
+                <button className="text" onClick={reset}>
+                  {t("Xem tất cả món", "Show all foods")}
+                </button>
+              </div>
+            ) : (
+              limit < matches.length && (
+                <button className="more" onClick={() => more(limit + 16)}>
+                  {t("Xem thêm", "Show more")}
+                  <CaretDown />
+                </button>
+              )
+            )}
+          </section>
+          <aside>{contents}</aside>
+        </div>
+        <footer>
+          Kalo ·{" "}
+          {t(
+            "Năng lượng chỉ mang tính tham khảo.",
+            "Energy values are estimates.",
+          )}{" "}
+          <button className="text" onClick={() => open("privacy")}>
+            {t("Quyền riêng tư", "Privacy")}
+          </button>
+        </footer>
+      </main>
+      {speech && !sheet && (
+        <div className="speech" role="status">
+          <img src="/kalo.webp" alt="Kalo" />
+          {speech}
+        </div>
+      )}
+      <button className="mobileBar primary" onClick={() => show(true)}>
+        <ForkKnife />
+        {plate.length} {t("món", "items")}
+        <b>{sum} kcal</b>
+        <ArrowUp />
+      </button>
+      {wheelOpen && (
+        <FoodWheel
+          l={l}
+          muted={muted}
+          title={wheelTitle}
+          selection={wheel}
+          save={setWheel}
+          close={() => showWheel(false)}
+          add={add}
+        />
+      )}
+      {sheet && (
+        <Modal l={l} title={panelTitle} close={() => show(false)}>
+          <div className="mobilePlate">
+            {speech && (
+              <p className="sheetSpeech" role="status">
+                {speech}
+              </p>
+            )}
+            {contents}
+          </div>
+        </Modal>
+      )}
+      {detail && (
+        <Modal l={l} title={detail[l]} close={() => view(undefined)}>
+          <div className="image">
+            <Picture food={detail} />
+          </div>
+          <Source l={l} food={detail} />
+          <a
+            className="text"
+            href={"/food/" + detail.id + "?lang=" + l}
+            target="_blank"
+          >
+            {t("Trang chi tiết món", "Food details")}
+          </a>
+          <button
+            className="primary wide"
+            onClick={() => {
+              add(detail);
+              view(undefined);
+            }}
+          >
+            <Plus />
+            {t("Thêm vào đĩa", "Add to plate")}
+          </button>
+        </Modal>
+      )}
+      {panel && (
+        <Account
+          {...{ panel, open, l, account, login, plate }}
+          replace={(items: Entry[]) => {
+            clear();
+            set(items);
+            show(false);
+            open("");
+          }}
+        />
+      )}
+    </>
+  );
+}
