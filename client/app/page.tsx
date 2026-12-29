@@ -48,6 +48,7 @@ import {
 } from "../lib/food";
 import { Mascot } from "./mascot";
 import { FoodWheel } from "./food-wheel";
+import { InstallKalo } from "./install";
 import { wheelSelection } from "../lib/wheel";
 import { useFeedback } from "./use-feedback";
 import { comment } from "../lib/comments";
@@ -77,6 +78,7 @@ export default function Home() {
   }>();
   const [scroll, scrolled] = useState(false),
     [last, end] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   const bar = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
@@ -98,13 +100,11 @@ export default function Home() {
         mute(true);
     } catch {}
     init(true);
-    if (!miniApp)
-      fetch("/api/account")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((a) => {
-          if (a?.email) login(a);
-        })
-        .catch(() => {});
+    if (
+      !miniApp &&
+      new URLSearchParams(location.search).get("open") === "wheel"
+    )
+      showWheel(true);
     const key = (e: KeyboardEvent) => {
       if (
         e.key === "/" &&
@@ -120,6 +120,31 @@ export default function Home() {
     return () => {
       window.removeEventListener("keydown", key);
       window.removeEventListener("resize", measure);
+    };
+  }, []);
+  useEffect(() => {
+    if (miniApp) return;
+    let pending: AbortController | undefined;
+    function refresh() {
+      pending?.abort();
+      setOffline(!navigator.onLine);
+      if (!navigator.onLine) return;
+      pending = new AbortController();
+      fetch("/api/account", { cache: "no-store", signal: pending.signal })
+        .then(async (response) => {
+          if (!response.ok) return;
+          const user = await response.json();
+          login(user?.email ? user : undefined);
+        })
+        .catch(() => {});
+    }
+    refresh();
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", refresh);
+    return () => {
+      pending?.abort();
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("offline", refresh);
     };
   }, []);
   useEffect(() => {
@@ -335,6 +360,7 @@ export default function Home() {
             </button>
           </nav>
           <div className="right">
+            {!miniApp && <InstallKalo l={l} />}
             <button
               className="sound"
               onClick={toggle}
@@ -380,6 +406,14 @@ export default function Home() {
           </div>
         </div>
       </header>
+      {offline && (
+        <div className="offlineNote" role="status">
+          {t(
+            "Ngoại tuyến · Vẫn tính kcal và quay món được nhé!",
+            "Offline · Calorie counter and wheel are available.",
+          )}
+        </div>
+      )}
       <main className="wrap">
         <section className="hero">
           <div className="copy">
@@ -614,7 +648,7 @@ export default function Home() {
             <Picture food={detail} />
           </div>
           <Source l={l} food={detail} />
-          {!miniApp && (
+          {!miniApp && !offline && (
             <a
               className="text"
               href={"/food/" + detail.id + "?lang=" + l}
@@ -635,17 +669,34 @@ export default function Home() {
           </button>
         </Modal>
       )}
-      {panel && (
-        <Account
-          {...{ panel, open, l, account, login, plate }}
-          replace={(items: Entry[]) => {
-            clear();
-            set(items);
-            show(false);
-            open("");
-          }}
-        />
-      )}
+      {panel &&
+        (offline && !["share", "clear", "privacy"].includes(panel) ? (
+          <Modal
+            l={l}
+            title={t("Đang ngoại tuyến", "You're offline")}
+            close={() => open("")}
+          >
+            <p>
+              {t(
+                "Đĩa của bạn vẫn được giữ trên thiết bị. Kết nối mạng để đăng nhập, lưu bữa hoặc xem lịch ăn.",
+                "Your plate stays on this device. Reconnect to sign in, save meals or view your plan.",
+              )}
+            </p>
+            <button className="primary wide" onClick={() => open("")}>
+              {t("Quay lại", "Go back")}
+            </button>
+          </Modal>
+        ) : (
+          <Account
+            {...{ panel, open, l, account, login, plate }}
+            replace={(items: Entry[]) => {
+              clear();
+              set(items);
+              show(false);
+              open("");
+            }}
+          />
+        ))}
     </>
   );
 }

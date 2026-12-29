@@ -15,7 +15,21 @@ Mở [Kalo](http://127.0.0.1:3190). Nếu không đặt biến môi trường `D
 
 Với máy chủ PostgreSQL riêng, đặt `DATABASE_URL` trong môi trường shell trước khi chạy. Dùng cơ sở dữ liệu dành riêng cho Kalo. Trình khởi chạy thực thi `server/schema.sql` và đồng bộ danh mục mỗi lần khởi động. Các lệnh cho bản production là `npm run build` và `npm start`.
 
+## Cài Kalo trên màn hình chính (PWA)
+
+Bản web dùng PWA độc lập với Zalo. Lệnh `sudo bash deploy.sh` build cả website, biểu tượng, manifest, service worker và gói ảnh, âm thanh ngoại tuyến. Không cần Mini App ID. Máy chủ cần phục vụ HTTPS và chuyển tiếp cả `/sw.js`, `/manifest.webmanifest` và `/_next/static/`. Giữ nguyên quy tắc không cache `/sw.js` ở proxy.
+
+1. Mở trang chủ Kalo trong Safari hoặc Chrome. Nếu đang xem trong Zalo, dùng tùy chọn mở bằng trình duyệt ngoài.
+2. Chạm nút mũi tên tải xuống cạnh loa. Trên iPhone, chọn Chia sẻ → Thêm vào Màn hình chính trong Safari. Trên Android, dùng nút cài hoặc menu Chrome. Xem [hướng dẫn Apple](https://support.apple.com/vi-vn/guide/iphone/iphea86e5236/ios) và [hướng dẫn Chrome](https://support.google.com/chrome/answer/9658361?hl=vi&co=GENIE.Platform%3DAndroid).
+3. Mở Kalo từ biểu tượng khi còn mạng để tải xong dữ liệu. Có thể dùng lối tắt Vòng quay món ăn nếu hệ điều hành hỗ trợ.
+
+Trang chủ, bộ tính kcal, ảnh món, âm thanh, Kalo 3D và vòng quay dùng được khi mất mạng sau khi lưu xong. Trình duyệt có thể dọn bộ nhớ khi thiếu chỗ. Đăng nhập, lưu bữa và xem lịch ăn cần kết nối. Service worker chỉ lưu các tệp công khai trong danh sách tạo lúc build. Bản cập nhật thay cache cũ khi các cửa sổ Kalo trước đã đóng. Nếu mất mạng thì không có hàng đợi gửi thay đổi tài khoản lên máy chủ.
+
+Chạy thử với `npm run build` rồi `npm start -- --hostname 127.0.0.1 --port 3197`. Mở [Kalo cục bộ](http://127.0.0.1:3197) hoặc chạy `npm run test:pwa` từ terminal khác. Chế độ dev không đăng ký service worker. Dùng cổng khác với bản production để tránh dùng chung cache trình duyệt.
+
 ## Thay Tu Tiên trên https://ans-game.fun
+
+Nếu Kalo cũ đã chạy ở cổng 3190, vào đúng thư mục Kalo đã dùng trên VPS để giữ lại `.env.deploy`. Với bản clone Git, chạy `git pull --ff-only origin main` trước khi triển khai. Kiểm tra `grep '^port=' deploy.sh` in ra `port=5454`. Nếu chỉ thấy Kalo ở 3190 thì Nginx vẫn có thể chuyển khách tới Tu Tiên. Lệnh `sudo bash deploy.sh --diagnose` hiển thị trạng thái container, kiểm tra cổng nội bộ và tên miền độc lập.
 
 Chép source Kalo lên VPS Linux. Có thể dùng thư mục mới hoặc ghi đè thư mục source cũ, kể cả khi công cụ chép tệp bỏ qua `.dockerignore`. Giữ nguyên `/opt/cuukhe-runtime` để có thể mở lại game. Trong thư mục có `deploy.sh` của Kalo, chạy
 
@@ -27,7 +41,7 @@ Lệnh này dùng Docker Engine, Docker Compose v2 có `--wait-timeout`, `tar`, 
 
 1. Script kiểm tra cổng 5454 rồi chỉ đóng gói các tệp cần cho Kalo vào Docker. Các thư mục game cũ như `apps`, `art`, `.local` và tệp `.env*` được bỏ qua. Kalo chạy thử trên cổng nội bộ tạm với PostgreSQL của Kalo. Dịch vụ lạ trên cổng 5454 sẽ khiến script dừng.
 2. Sau khi bản thử đạt, script dừng container `cuukhe/game` đã xác minh qua `/opt/cuukhe-runtime/compose.yaml`. Cả game và CMS trên cổng 5089 sẽ dừng. Container, cấu hình cũ và volume `cuukhe_world` vẫn còn. Tài khoản game không chuyển sang Kalo.
-3. Kalo phục vụ giao diện và API trên cổng 5454 chỉ ở loopback. Script kiểm tra `/health`, `/` và `/api/account` cả nội bộ lẫn qua HTTPS. Nếu kiểm tra thất bại, script thử mở lại game hoặc bản Kalo trước với image và cấu hình Compose đã lưu. Bản thử có đồng bộ danh mục và khởi tạo bảng. Khôi phục ứng dụng không hoàn tác thay đổi trong PostgreSQL.
+3. Kalo phục vụ giao diện và API trên cổng 5454 chỉ ở loopback. Script kiểm tra `/health`, `/`, `/api/account`, `/manifest.webmanifest` và `/sw.js` cả nội bộ lẫn qua HTTPS. Nếu kiểm tra thất bại, script thử mở lại game hoặc bản Kalo trước với image và cấu hình Compose đã lưu. Bản thử có đồng bộ danh mục và khởi tạo bảng. Khôi phục ứng dụng không hoàn tác thay đổi trong PostgreSQL.
 
 Cập nhật source và chạy lại cùng lệnh khi có phiên bản mới. Cấu hình nằm tại `/opt/kalo-runtime`. Lần đầu script nhập `.env.deploy` cũ nếu có trong source, hoặc tạo mật khẩu khi chưa có volume. Nếu đã triển khai Kalo trước đây, giữ đúng file mật khẩu cũ. Sao lưu riêng `/opt/kalo-runtime/.env.deploy` và cơ sở dữ liệu trong `kalo_pgdata`.
 

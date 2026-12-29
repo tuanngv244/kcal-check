@@ -6,6 +6,10 @@ Built-in image_gen, exported to WebP.
 
 Use case: stylized-concept. Create one beautiful original 3D mascot illustration as transparent cutout for a playful Vietnamese food website. Landscape aspect ratio 3:2. Centered hero: an extremely cute round slightly squishy white rice-ball creature nestled in a shiny rich tangerine orange ceramic bowl with subtle fluted sides and foot. A fresh two-leaf bright green sprout grows from its head. Charming glossy black oval eyes with white catchlights, peach pink blush on both cheeks, VERY HAPPY big open smiling mouth showing pink tongue, no nose. Two little white mitten arms: left waving hello, right joyfully holding a pair of wooden chopsticks angled up to the right. Tiny subtle sculpted rice grain details near top sides of head, smooth mochi face. Lively pose, tilted a little. Art directed premium tactile soft toy-like CGI, kawaii collectible, beautiful bright daylight from upper left, ambient occlusion, vivid friendly colors, strong silhouette. Around him in mid air are exactly three smaller separate floating 3D food props, a plump bright red cherry tomato with green stem to the left, a cute broccoli floret to the upper right, and a small golden fried egg to lower right. Leave clear space between shapes. No background shapes, no platform, no text or letters, no graphic doodles. Transparent background. See the entire bowl, slight soft contact shadow underneath. Mascot occupies most of frame height.
 
+## PWA
+
+The 180, 192 and 512 px home screen icons in `client/public/icons` use the existing [Kalo logo](docs/zalo/kalo-512.png).
+
 ## Zalo Mini App
 
 Built-in image_gen with `client/public/kalo.webp` as the reference. PNG exports at [512 × 512](docs/zalo/kalo-512.png) and [256 × 256](docs/zalo/kalo-256.png).

@@ -4,6 +4,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY client ./client
+COPY scripts/build-pwa.mjs scripts/service-worker.js ./scripts/
 COPY server ./server
 COPY data/catalog.json ./data/
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund \
@@ -14,7 +15,7 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/client/.next ./client/.next
-COPY client/public ./client/public
+COPY --from=build /app/client/public ./client/public
 COPY client/next.config.mjs ./client/
 COPY package.json ./
 COPY scripts/run.mjs ./scripts/

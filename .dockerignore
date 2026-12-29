@@ -13,3 +13,7 @@
 !data/catalog.json
 **/.DS_Store
 **/.env*
+
+!scripts/build-pwa.mjs
+!scripts/service-worker.js
+client/public/sw.js

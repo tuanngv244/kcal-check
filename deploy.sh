@@ -23,14 +23,20 @@ game() { docker compose --env-file /dev/null -p "$game_project" -f "$game_runtim
 # Use distinct markers so a cached game page or its /health cannot pass.
 check_site() {
   local base=$1 path marker body
-  for path in /health / /api/account; do
+  for path in /health / /api/account /manifest.webmanifest /sw.js; do
     case "$path" in
       /health) marker='"app":"kalo"' ;;
+      /manifest.webmanifest) marker="standalone" ;;
+      /sw.js) marker="kalo-shell-" ;;
       /) marker='<title>Kalo' ;;
       /api/account) marker='{}' ;;
     esac
     body=$(curl -fsS --max-time 8 -H "Host: $domain" -H 'Cache-Control: no-cache' \
       "$base$path?kalo_check=$$") || return 1
+    if [[ $path == /health && $body == *'"persistence":"local-json"'* ]]; then
+      echo "$base vẫn đang phục vụ Tu Tiên." >&2
+      return 1
+    fi
     if [[ $body != *"$marker"* || ( $path == /api/account && $body != "$marker" ) ]]; then
       echo "$base$path chưa trả về nội dung Kalo." >&2
       return 1
@@ -49,8 +55,23 @@ wait_site() {
 [[ $# -le 1 ]] || fail "Dùng sudo bash deploy.sh [--check|--diagnose]"
 case "${1:-deploy}" in
   --diagnose)
-    check_site "$local_url" || fail "Kiểm tra container Kalo trên $local_url."
-    check_site "$public" || fail "Kiểm tra Nginx, DNS, HTTPS và cache của $domain."
+    if command -v docker >/dev/null; then
+      for name in "$project" "$game_project"; do
+        docker ps -a --filter "label=com.docker.compose.project=$name" \
+          --format '{{.Names}}  {{.Status}}  {{.Ports}}' || true
+      done
+    fi
+    local_ok=false
+    public_ok=false
+    if check_site "$local_url"; then local_ok=true; echo "Kalo OK tại $local_url"; fi
+    if check_site "$public"; then public_ok=true; echo "Kalo OK tại $public"; fi
+    if ! $local_ok; then
+      if curl -fsS --max-time 3 -H "Host: $domain" http://127.0.0.1:3190/api/account 2>/dev/null | grep -Fxq '{}'; then
+        echo "API ở cổng cũ 3190 đang phản hồi. Nginx cần Kalo ở cổng $port." >&2
+      fi
+      fail "Kiểm tra bản deploy.sh và các dòng cuối của lần triển khai trên VPS."
+    fi
+    $public_ok || fail "Kalo đã chạy nội bộ. Kiểm tra Nginx, DNS, HTTPS và cache của $domain."
     echo "Kalo đang hoạt động tại $public"; exit 0 ;;
   deploy|--check) ;;
   *) fail "Dùng sudo bash deploy.sh [--check|--diagnose]" ;;
@@ -60,7 +81,7 @@ esac
 build_files=(
   Dockerfile package.json package-lock.json client/app client/lib client/public
   client/tsconfig.json client/next.config.mjs server/account.ts server/zalo.ts server/schema.sql
-  scripts/run.mjs data/catalog.json
+  scripts/run.mjs scripts/build-pwa.mjs scripts/service-worker.js data/catalog.json
 )
 for f in "${build_files[@]}" compose.yaml server/init-db.sql client/app/page.tsx \
   client/app/health/route.ts client/app/api/account/route.ts client/public/kalo.glb client/lib/lines.json; do
@@ -68,7 +89,7 @@ for f in "${build_files[@]}" compose.yaml server/init-db.sql client/app/page.tsx
 done
 build_context() {
   tar --format=ustar --exclude='.env*' --exclude='.DS_Store' --exclude=.git \
-    --exclude=node_modules --exclude=.next -czf - "${build_files[@]}"
+    --exclude=client/public/sw.js --exclude=node_modules --exclude=.next -czf - "${build_files[@]}"
 }
 command -v tar >/dev/null || fail "VPS cần có tar."
 command -v docker >/dev/null || fail "VPS cần cài Docker Engine."
@@ -127,7 +148,7 @@ if [[ ! -f $config ]]; then
     echo "Đã tạo $config. Hãy sao lưu riêng tệp này."
   fi
 fi
-echo "Đang build Kalo cho $public. Dịch vụ hiện tại vẫn chạy."
+echo "Đang build Kalo cho $public → $local_url. Dịch vụ hiện tại vẫn chạy."
 build_context | docker build -t "$project-app:next" -
 
 # Validate the candidate first. Keep the last successful Compose file in place
@@ -180,7 +201,11 @@ for ((n=0; n<40; n++)); do
   if check_site "http://$address" 2>/dev/null; then break; fi
   sleep 1
 done
-(( n < 40 )) || fail "Bản thử không sẵn sàng. Chưa chuyển cổng $port."
+if (( n == 40 )); then
+  check_site "http://$address" || true
+  docker logs --tail 25 "$probe" >&2 || true
+  fail "Bản thử không sẵn sàng. Chưa chuyển cổng $port."
+fi
 docker stop "$probe" >/dev/null
 probe=""
 
