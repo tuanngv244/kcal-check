@@ -46,6 +46,8 @@ export default defineConfig({
           "kalo.webp",
           "kalo.glb",
           "plate.webp",
+          "kalo-book.webp",
+          "kalo-calendar.webp",
           "favorite.webp",
           "audio/pop.mp3",
           "audio/win.mp3",

@@ -114,11 +114,15 @@ export function Source({ food: f, l }: { food: Food; l: Lang }) {
 }
 export function Modal({
   title,
+  heading,
+  className,
   close,
   children,
   l,
 }: {
   title: string;
+  heading?: ReactNode;
+  className?: string;
   close: () => void;
   children: ReactNode;
   l: Lang;
@@ -132,6 +136,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      className={className}
       aria-label={title}
       onCancel={close}
       onClick={(e) => {
@@ -140,7 +145,7 @@ export function Modal({
     >
       <div className="inner">
         <div className="row">
-          <h2>{title}</h2>
+          {heading ?? <h2>{title}</h2>}
           <button
             className="icon"
             onClick={close}

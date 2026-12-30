@@ -156,6 +156,13 @@ try {
     await p.locator("input[name=name]").fill("Bữa thử");
     await click("Lưu bữa ăn");
     await p.getByText("Bữa thử", { exact: true }).waitFor();
+    const week = p.locator(".mealWeek button");
+    const dates = await week.allTextContents();
+    await week.nth(0).click();
+    assert.deepEqual(await week.allTextContents(), dates);
+    await click("Tuần sau");
+    await p.getByText("Ngày này chưa có bữa nào.").waitFor();
+    await click("Hôm nay");
     await click("Đánh dấu đã ăn");
     await p.getByText("Chuỗi ăn · 1 ngày").waitFor();
     await click("Đã ăn");
@@ -175,11 +182,31 @@ try {
     await credentials();
     await p.locator("dialog .primary").click();
     await p.getByText("Bữa thử", { exact: true }).waitFor();
+    const searchMeals = p.getByRole("searchbox", {
+      name: "Tìm bữa hoặc món ăn",
+    });
+    for (const q of ["bua thu", "pho bo"]) {
+      await searchMeals.fill(q);
+      await p.getByText("Bữa thử", { exact: true }).waitFor();
+    }
+    await p.locator(".mealFilters select").selectOption("2");
+    await p.getByText("Không tìm thấy bữa phù hợp.").waitFor();
+    await click("Xóa bộ lọc");
+    await p.getByText("Bữa thử", { exact: true }).click();
+    await click("Xóa bữa ăn");
+    await button("Xác nhận xóa").waitFor();
+    await click("Hủy");
     await click("Lịch ăn");
     await p.getByText("Chuỗi ăn · 1 ngày").waitFor();
     await button("Đã ăn").waitFor();
     await p.getByText("Bữa thử", { exact: true }).click();
     await click("Dùng lại bữa này");
+    await click("Đã lưu");
+    await p.getByText("Bữa thử", { exact: true }).click();
+    await click("Xóa bữa ăn");
+    await click("Xác nhận xóa");
+    await p.getByText("Chưa lưu bữa ăn nào.").waitFor();
+    await close();
     await click("Tài khoản");
     await click("Xóa tài khoản");
     await click("Xóa vĩnh viễn");

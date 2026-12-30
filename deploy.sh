@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keep the Nginx + HTTPS upstream already used by tutien on this VPS.
+# Match the existing Nginx upstream at 127.0.0.1:3190.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
@@ -9,7 +9,7 @@ project=kalo
 runtime=/opt/kalo-runtime
 game_project=cuukhe
 game_runtime=/opt/cuukhe-runtime
-port=5454
+port=3190
 local_url=http://127.0.0.1:$port
 config=$runtime/.env.deploy
 compose_file=$runtime/compose.yaml
@@ -66,10 +66,7 @@ case "${1:-deploy}" in
     if check_site "$local_url"; then local_ok=true; echo "Kalo OK tại $local_url"; fi
     if check_site "$public"; then public_ok=true; echo "Kalo OK tại $public"; fi
     if ! $local_ok; then
-      if curl -fsS --max-time 3 -H "Host: $domain" http://127.0.0.1:3190/api/account 2>/dev/null | grep -Fxq '{}'; then
-        echo "API ở cổng cũ 3190 đang phản hồi. Nginx cần Kalo ở cổng $port." >&2
-      fi
-      fail "Kiểm tra bản deploy.sh và các dòng cuối của lần triển khai trên VPS."
+      fail "Kalo chưa sẵn sàng tại $local_url. Kiểm tra các dòng cuối của lần triển khai trên VPS."
     fi
     $public_ok || fail "Kalo đã chạy nội bộ. Kiểm tra Nginx, DNS, HTTPS và cache của $domain."
     echo "Kalo đang hoạt động tại $public"; exit 0 ;;

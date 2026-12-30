@@ -1,24 +1,14 @@
 import { translator } from "../lib/i18n";
 import { miniApp } from "../lib/platform";
 import { track } from "../lib/analytics";
-import { useEffect, useState, type FormEvent } from "react";
-import {
-  CaretLeft,
-  CaretRight,
-  Trash,
-  DownloadSimple,
-  CalendarDots,
-  Fire,
-  CheckCircle,
-  Circle,
-  ArrowRight,
-} from "@phosphor-icons/react";
+import { useState, type FormEvent } from "react";
+import { DownloadSimple } from "@phosphor-icons/react";
+import Meals, { MealArt } from "./meals";
 import {
   type Lang,
   type Meal,
   type Entry,
   searchFoods,
-  label,
   foods,
   lookup,
   display,
@@ -27,7 +17,7 @@ import {
 } from "../lib/food";
 import { download } from "../lib/share";
 import { registrationPassword } from "../lib/password";
-import { dateInZone, mealStreak } from "../lib/streak";
+import { dateInZone } from "../lib/streak";
 import { Modal, Source } from "./components";
 
 type User = {
@@ -49,6 +39,8 @@ export type Panel =
   | "review";
 interface Props {
   panel: Panel;
+  initialDay?: string;
+  chooseFoods: (day?: string) => void;
   open: (s: Panel) => void;
   l: Lang;
   account?: User;
@@ -57,20 +49,10 @@ interface Props {
   replace: (list: Entry[]) => void;
 }
 
-function localDate(d: Date) {
-  return [
-    d.getFullYear(),
-    String(d.getMonth() + 1).padStart(2, "0"),
-    String(d.getDate()).padStart(2, "0"),
-  ].join("-");
-}
-function shift(date: string, offset: number) {
-  const d = new Date(date + "T12:00:00");
-  d.setDate(d.getDate() + offset);
-  return d;
-}
 export default function Account({
   panel,
+  initialDay,
+  chooseFoods,
   open,
   l,
   account,
@@ -82,10 +64,8 @@ export default function Account({
   const [register, signup] = useState(false),
     [busy, wait] = useState(false),
     [err, error] = useState("");
-  const [day, date] = useState(localDate(new Date())),
+  const [day, date] = useState(() => initialDay ?? dateInZone(new Date())),
     [schedule, plan] = useState(true);
-  const [chosen, choose] = useState<string>(),
-    [deleting, confirmRemove] = useState("");
   const [query, search] = useState(""),
     [food, view] = useState(foods[0]);
   const [zone, tz] = useState(
@@ -122,8 +102,6 @@ export default function Account({
     : titles[panel];
   function go(p: Panel) {
     error("");
-    choose(undefined);
-    confirmRemove("");
     open(p);
   }
   async function send(action: string, fields: object = {}, next?: Panel) {
@@ -208,24 +186,6 @@ export default function Account({
       schedule ? "calendar" : "saved",
     );
   };
-  const calendar = panel === "calendar";
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    if (!calendar) return;
-    const refresh = () => setNow(new Date());
-    refresh();
-    const timer = window.setInterval(refresh, 30000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [calendar]);
-  const today = localDate(now);
-  const streak = mealStreak(account?.meals ?? [], today);
-  const progress = streak.days.get(today);
-  const list = (account?.meals || []).filter((m) => !calendar || day === m.day);
-  if (calendar) list.sort((a, b) => a.slot - b.slot);
   function restore(m: Meal) {
     const entries = m.items.map(({ id, unit, qty }) => ({ id, unit, qty }));
     if (!entries.every(valid)) {
@@ -240,8 +200,36 @@ export default function Account({
     replace(entries);
     track("meal_reuse");
   }
+  if (account && (panel === "saved" || panel === "calendar")) {
+    return (
+      <Meals
+        {...{ l, slots, day, busy, err, panel, title, restore }}
+        meals={account.meals}
+        hasPlate={!!items.length}
+        onDay={date}
+        onSwitch={go}
+        onClose={() => go("")}
+        onAdd={() => {
+          if (!items.length)
+            return chooseFoods(panel === "calendar" ? day : undefined);
+          plan(panel === "calendar");
+          go("save");
+        }}
+        onToggle={(m) =>
+          send("complete", { id: m.id, completed: !m.completed })
+        }
+        onDelete={(m) => send("remove", { id: m.id })}
+      />
+    );
+  }
   return (
     <Modal l={l} title={title} close={() => go("")}>
+      {auth && (panel === "saved" || panel === "calendar") && (
+        <div className="mealWelcome">
+          <h3>{titles[panel]}</h3>
+          <MealArt panel={panel} />
+        </div>
+      )}
       {auth && miniApp ? (
         <>
           <p>
@@ -530,221 +518,6 @@ export default function Account({
                 {titles.save}
               </button>
             </form>
-          )}
-          {(panel === "saved" || calendar) && (
-            <>
-              {calendar && (
-                <>
-                  {streak.days.size > 0 && (
-                    <section className="streak" role="status">
-                      <Fire weight="fill" size={36} aria-hidden="true" />
-                      <div>
-                        <h3>
-                          {t(
-                            "Chuỗi ăn · {n} ngày",
-                            streak.count === 1
-                              ? "Meal streak · {n} day"
-                              : "Meal streak · {n} days",
-                          ).replace("{n}", String(streak.count))}
-                        </h3>
-                        <small>
-                          {!progress
-                            ? t(
-                                "Lên lịch hôm nay để giữ lửa nhé!",
-                                "Plan a meal today to keep the flame going!",
-                              )
-                            : streak.complete(today)
-                              ? t(
-                                  "Đủ bữa hôm nay rồi. Mai tiếp nhé!",
-                                  "All done today. See you tomorrow!",
-                                )
-                              : t(
-                                  "Hôm nay đã ăn {n} bữa. Đánh dấu đủ để giữ lửa.",
-                                  "Today’s meals · {n}. Check off every meal to keep your streak.",
-                                ).replace(
-                                  "{n}",
-                                  progress.done + "/" + progress.planned,
-                                )}
-                        </small>
-                      </div>
-                    </section>
-                  )}
-                  <div className="row days">
-                    <button
-                      onClick={() => date(localDate(shift(day, -7)))}
-                      aria-label={t("Tuần trước", "Previous week")}
-                    >
-                      <CaretLeft />
-                    </button>
-                    {Array.from({ length: 7 }, (_, i) => shift(day, i - 3)).map(
-                      (d) => (
-                        <button
-                          key={+d}
-                          aria-pressed={localDate(d) === day}
-                          onClick={() => date(localDate(d))}
-                        >
-                          {l === "vi"
-                            ? ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][
-                                d.getDay()
-                              ]
-                            : d.toLocaleDateString(l, { weekday: "short" })}
-                          <strong>{d.getDate()}</strong>
-                          {streak.complete(localDate(d)) ? (
-                            <Fire
-                              weight="fill"
-                              aria-label={t("Đủ bữa", "Completed")}
-                            />
-                          ) : (
-                            streak.days.has(localDate(d)) && <span />
-                          )}
-                        </button>
-                      ),
-                    )}
-                    <button
-                      onClick={() => date(localDate(shift(day, 7)))}
-                      aria-label={t("Tuần sau", "Next week")}
-                    >
-                      <CaretRight />
-                    </button>
-                  </div>
-                  <input
-                    type="date"
-                    aria-label={t("Ngày", "Date")}
-                    value={day}
-                    onChange={(e) => {
-                      if (e.target.value) date(e.target.value);
-                    }}
-                  />
-                </>
-              )}
-              {!list.length && (
-                <>
-                  <p>
-                    {calendar
-                      ? t("Ngày này chưa có bữa nào.", "No meals on this date.")
-                      : t("Chưa lưu bữa ăn nào.", "No meals saved yet.")}
-                  </p>
-                  {calendar && (
-                    <button className="text" onClick={() => go("saved")}>
-                      {t("Chọn bữa đã lưu", "Browse saved meals")}
-                    </button>
-                  )}
-                  <button
-                    className="primary wide"
-                    onClick={() => go(items.length ? "save" : "")}
-                  >
-                    {items.length
-                      ? t("Lưu đĩa hiện tại", "Save current plate")
-                      : t("Chọn món", "Choose foods")}
-                  </button>
-                </>
-              )}
-              {list.map((m) => (
-                <section className="meal" key={m.id}>
-                  <button
-                    className="row"
-                    onClick={() => {
-                      choose(chosen === m.id ? undefined : m.id);
-                      confirmRemove("");
-                    }}
-                  >
-                    <span>{m.name}</span>
-                    <b>{display(m.total)} kcal</b>
-                    <CaretRight />
-                  </button>
-                  <small>
-                    {slots[m.slot]} {m.day && " · " + m.day + " · " + m.zone}
-                  </small>
-                  {calendar &&
-                    m.day &&
-                    (m.day === dateInZone(now, m.zone) ? (
-                      <button
-                        className="mealCheck"
-                        aria-pressed={m.completed}
-                        disabled={busy}
-                        onClick={() =>
-                          send("complete", {
-                            id: m.id,
-                            completed: !m.completed,
-                          })
-                        }
-                      >
-                        {m.completed ? (
-                          <CheckCircle weight="fill" />
-                        ) : (
-                          <Circle />
-                        )}
-                        {m.completed
-                          ? t("Đã ăn", "Eaten")
-                          : t("Đánh dấu đã ăn", "Mark as eaten")}
-                      </button>
-                    ) : (
-                      <div className="mealStatus">
-                        {m.completed
-                          ? t("Đã ăn", "Eaten")
-                          : m.day < dateInZone(now, m.zone)
-                            ? t("Đã bỏ lỡ", "Missed")
-                            : t("Chưa đến ngày", "Upcoming")}
-                      </div>
-                    ))}
-                  {chosen === m.id && (
-                    <>
-                      <p>
-                        {m.items
-                          .map(
-                            (e) =>
-                              (e.food[l] ??
-                                lookup.get(e.id)?.[l] ??
-                                e.food.vi) +
-                              " × " +
-                              e.qty +
-                              " " +
-                              (e.unit === e.food.units.length
-                                ? "g"
-                                : e.food.units[e.unit]
-                                  ? label(e.food.units[e.unit], l)
-                                  : "oz"),
-                          )
-                          .join(", ")}
-                      </p>
-                      <p>
-                        {t(
-                          "Dùng lại sẽ thay đĩa hiện tại và tính theo dữ liệu mới nhất.",
-                          "Reusing replaces your plate and recalculates using current data.",
-                        )}
-                      </p>
-                      <button className="text" onClick={() => restore(m)}>
-                        {t("Dùng lại bữa này", "Reuse meal")}
-                        <ArrowRight />
-                      </button>
-                      <button
-                        className="text wide"
-                        disabled={busy}
-                        onClick={() => {
-                          if (deleting === m.id)
-                            send("remove", { id: m.id }, panel);
-                          else confirmRemove(m.id);
-                        }}
-                      >
-                        <Trash />
-                        {deleting === m.id
-                          ? t("Xác nhận xóa", "Confirm deletion")
-                          : t("Xóa bữa ăn", "Delete meal")}
-                      </button>
-                    </>
-                  )}
-                </section>
-              ))}
-              {list.length > 0 && (
-                <button
-                  className="text wide"
-                  onClick={() => go(calendar ? "saved" : "calendar")}
-                >
-                  <CalendarDots />
-                  {calendar ? titles.saved : titles.calendar}
-                </button>
-              )}
-            </>
           )}
           {panel === "review" && account?.admin && (
             <>

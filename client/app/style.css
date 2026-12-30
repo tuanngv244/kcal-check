@@ -1061,7 +1061,7 @@ dialog::backdrop {
   margin: 14px 0;
   font-weight: 800;
 }
-.inner :is(input:not([type="checkbox"]), select):not(.controls *) {
+.inner :is(input:not([type="checkbox"]), select):not(.controls *, .mealDialog *) {
   display: block;
   border-radius: 12px;
   background: #fffbf7;
@@ -1080,53 +1080,6 @@ dialog::backdrop {
 }
 .inner [role="alert"] {
   color: #b6330b;
-}
-.meal {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-  overflow-wrap: anywhere;
-}
-.meal .row {
-  width: 100%;
-  justify-content: space-between;
-  text-align: left;
-}
-.meal b {
-  margin-left: auto;
-  color: var(--text);
-  white-space: nowrap;
-}
-.meal small {
-  color: var(--muted);
-}
-.days {
-  gap: 2px;
-  justify-content: space-between;
-}
-.days button {
-  font-size: 12px;
-  display: grid;
-  flex: 1;
-  min-height: 44px;
-  align-content: center;
-  gap: 3px;
-  position: relative;
-  padding: 7px 1px 14px;
-  min-width: 24px;
-}
-.days span {
-  position: absolute;
-  height: 5px;
-  width: 5px;
-  background: currentColor;
-  bottom: 4px;
-  left: calc(50% - 2px);
-  border-radius: 10px;
-}
-.days button[aria-pressed="true"] {
-  background: #ffe2c8;
-  color: var(--text);
-  border-radius: 12px;
 }
 .copy p {
   text-wrap: balance;
@@ -1234,52 +1187,6 @@ dialog::backdrop {
     gap: 3px;
     padding: 0 2px;
   }
-}
-
-.streak {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border-radius: 16px;
-  background: #fff1d9;
-  padding: 12px;
-  margin-bottom: 12px;
-}
-.streak svg,
-.days button svg[aria-label] {
-  color: var(--orange);
-}
-.streak small {
-  display: block;
-  color: #78543d;
-  margin-top: 3px;
-}
-.days button svg[aria-label] {
-  position: absolute;
-  bottom: 1px;
-  left: calc(50% - 7px);
-  font-size: 14px;
-}
-.mealCheck,
-.mealStatus {
-  margin-top: 8px;
-  font-size: 14px;
-  color: #776357;
-}
-.mealCheck {
-  display: flex;
-  background: #fff1e5;
-  border-radius: 14px;
-  min-height: 40px;
-  padding: 0 12px;
-  color: var(--text);
-}
-.mealCheck svg {
-  font-size: 20px;
-}
-.mealCheck[aria-pressed="true"] {
-  background: #e5f5e4;
-  color: #28613e;
 }
 
 .installKalo {

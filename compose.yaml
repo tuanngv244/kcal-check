@@ -32,7 +32,7 @@ services:
       ZALO_SECRET_KEY: ${ZALO_SECRET_KEY:-}
       KALO_PUBLIC_ORIGIN: https://ans-game.fun
     ports:
-      - "${KALO_BIND:-127.0.0.1}:${KALO_PORT:-5454}:3000"
+      - "${KALO_BIND:-127.0.0.1}:${KALO_PORT:-3190}:3000"
     healthcheck:
       test:
         - CMD

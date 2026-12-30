@@ -35,7 +35,7 @@ Chạy thử với `npm run build` rồi `npm start -- --hostname 127.0.0.1 --po
 
 ## Thay Tu Tiên trên https://ans-game.fun
 
-Nếu Kalo cũ đã chạy ở cổng 3190, vào đúng thư mục Kalo đã dùng trên VPS để giữ lại `.env.deploy`. Với bản clone Git, chạy `git pull --ff-only origin main` trước khi triển khai. Kiểm tra `grep '^port=' deploy.sh` in ra `port=5454`. Nếu chỉ thấy Kalo ở 3190 thì Nginx vẫn có thể chuyển khách tới Tu Tiên. Lệnh `sudo bash deploy.sh --diagnose` hiển thị trạng thái container, kiểm tra cổng nội bộ và tên miền độc lập.
+Kalo dùng cổng cố định `3190` trên VPS, khớp với Nginx `proxy_pass http://127.0.0.1:3190;`. Vào đúng thư mục Kalo đã dùng trên VPS để giữ lại `.env.deploy`. Với bản clone Git, chạy `git pull --ff-only origin main` trước khi triển khai. Kiểm tra `grep '^port=' deploy.sh` in ra `port=3190`. Lệnh `sudo bash deploy.sh --diagnose` hiển thị trạng thái container, kiểm tra cổng nội bộ và tên miền độc lập.
 
 Chép source Kalo lên VPS Linux. Có thể dùng thư mục mới hoặc ghi đè thư mục source cũ, kể cả khi công cụ chép tệp bỏ qua `.dockerignore`. Giữ nguyên `/opt/cuukhe-runtime` để có thể mở lại game. Trong thư mục có `deploy.sh` của Kalo, chạy
 
@@ -43,11 +43,11 @@ Chép source Kalo lên VPS Linux. Có thể dùng thư mục mới hoặc ghi đ
 sudo bash deploy.sh
 ```
 
-Lệnh này dùng Docker Engine, Docker Compose v2 có `--wait-timeout`, `tar`, `gzip`, `flock` và `curl`. Nginx và HTTPS của Tu Tiên tiếp tục chuyển tiếp `ans-game.fun` tới `127.0.0.1:5454`. Nginx cần giữ `Host $host` cho các yêu cầu đăng nhập và lưu bữa. Kalo đặt cookie Secure khi triển khai trên domain này, kể cả khi Nginx cũ thiếu header `X-Forwarded-Proto`.
+Lệnh này dùng Docker Engine, Docker Compose v2 có `--wait-timeout`, `tar`, `gzip`, `flock` và `curl`. Nginx và HTTPS của Tu Tiên tiếp tục chuyển tiếp `ans-game.fun` tới `127.0.0.1:3190`. Nginx cần giữ `Host $host` cho các yêu cầu đăng nhập và lưu bữa. Kalo đặt cookie Secure khi triển khai trên domain này, kể cả khi Nginx cũ thiếu header `X-Forwarded-Proto`.
 
-1. Script kiểm tra cổng 5454 rồi chỉ đóng gói các tệp cần cho Kalo vào Docker. Các thư mục game cũ như `apps`, `art`, `.local` và tệp `.env*` được bỏ qua. Kalo chạy thử trên cổng nội bộ tạm với PostgreSQL của Kalo. Dịch vụ lạ trên cổng 5454 sẽ khiến script dừng.
+1. Script kiểm tra cổng 3190 rồi chỉ đóng gói các tệp cần cho Kalo vào Docker. Các thư mục game cũ như `apps`, `art`, `.local` và tệp `.env*` được bỏ qua. Kalo chạy thử trên cổng nội bộ tạm với PostgreSQL của Kalo. Dịch vụ lạ trên cổng 3190 sẽ khiến script dừng.
 2. Sau khi bản thử đạt, script dừng container `cuukhe/game` đã xác minh qua `/opt/cuukhe-runtime/compose.yaml`. Cả game và CMS trên cổng 5089 sẽ dừng. Container, cấu hình cũ và volume `cuukhe_world` vẫn còn. Tài khoản game không chuyển sang Kalo.
-3. Kalo phục vụ giao diện và API trên cổng 5454 chỉ ở loopback. Script kiểm tra `/health`, `/`, `/api/account`, `/manifest.webmanifest` và `/sw.js` cả nội bộ lẫn qua HTTPS. Nếu kiểm tra thất bại, script thử mở lại game hoặc bản Kalo trước với image và cấu hình Compose đã lưu. Bản thử có đồng bộ danh mục và khởi tạo bảng. Khôi phục ứng dụng không hoàn tác thay đổi trong PostgreSQL.
+3. Kalo phục vụ giao diện và API trên cổng 3190 chỉ ở loopback. Script kiểm tra `/health`, `/`, `/api/account`, `/manifest.webmanifest` và `/sw.js` cả nội bộ lẫn qua HTTPS. Nếu kiểm tra thất bại, script thử mở lại game hoặc bản Kalo trước với image và cấu hình Compose đã lưu. Bản thử có đồng bộ danh mục và khởi tạo bảng. Khôi phục ứng dụng không hoàn tác thay đổi trong PostgreSQL.
 
 Cập nhật source và chạy lại cùng lệnh khi có phiên bản mới. Cấu hình nằm tại `/opt/kalo-runtime`. Lần đầu script nhập `.env.deploy` cũ nếu có trong source, hoặc tạo mật khẩu khi chưa có volume. Nếu đã triển khai Kalo trước đây, giữ đúng file mật khẩu cũ. Sao lưu riêng `/opt/kalo-runtime/.env.deploy` và cơ sở dữ liệu trong `kalo_pgdata`.
 

@@ -10,6 +10,8 @@ const shell = [
   "/kalo.webp",
   "/kalo.glb",
   "/plate.webp",
+  "/kalo-book.webp",
+  "/kalo-calendar.webp",
   "/favorite.webp",
   ...[180, 192, 512].map((size) => `/icons/kalo-${size}.png`),
 ];

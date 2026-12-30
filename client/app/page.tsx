@@ -72,6 +72,7 @@ export default function Home() {
     [wheel, setWheel] = useState<string[]>([]),
     [sheet, show] = useState(false),
     [panel, open] = useState<Panel>("");
+  const [plannedDay, planFor] = useState<string>();
   const [account, login] = useState<{
     email: string | null;
     admin: boolean;
@@ -758,8 +759,22 @@ export default function Home() {
           </Modal>
         ) : (
           <Account
-            {...{ panel, open, l, account, login, plate }}
+            {...{ panel, l, account, login, plate }}
+            initialDay={panel === "save" ? plannedDay : undefined}
+            chooseFoods={(day) => {
+              planFor(day);
+              open("");
+              show(false);
+              reset();
+              requestAnimationFrame(() => input.current?.focus());
+            }}
+            open={(next) => {
+              if (panel === "save" || !account || next === "calendar")
+                planFor(undefined);
+              open(next);
+            }}
             replace={(items: Entry[]) => {
+              planFor(undefined);
               clear();
               set(items);
               show(false);

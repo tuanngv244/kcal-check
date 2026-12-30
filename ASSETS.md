@@ -167,3 +167,9 @@ Prompt chung cho bộ hình mới
 > Square sprite sheet of 25 collectible miniature food icons in five equally spaced rows and five columns on white. Realistic ingredient textures, soft 3D shapes, glossy highlights, two little sparkling eyes, a smile and pink cheeks on the food or serving dish. Consistent slightly elevated viewpoint and upper-left studio lighting. Leave white space between icons. No lettering, borders or grid lines.
 
 Mỗi bảng dùng tên và mô tả món theo thứ tự trái sang phải, từ trên xuống dưới. Các nhóm gồm cơm và món mặn, món nước và cuốn, món sáng, canh và rau, hải sản và ăn vặt, chè và kem, món Hàn và Nhật, món quốc tế, bánh và bữa sáng, trái cây và hạt, trà và cà phê, sinh tố và nước ép.
+
+## Kalo trong sổ bữa ăn và lịch ăn
+
+Built-in ImageGen tạo hai tư thế Kalo trên cùng nền trong suốt. Sharp tách từng hình và xuất thành [Kalo ôm sổ](client/public/kalo-book.webp) và [Kalo cầm lịch](client/public/kalo-calendar.webp).
+
+> A transparent PNG sprite sheet, landscape 2:1, two separate equally sized 3D character illustrations for a food planner app, one centered on each half with a wide empty transparent gutter down the center. Match the reference character exactly: super happy plump white rice ball Kalo with glossy black eyes, blush, smiling open mouth, green sprout, tiny rounded white hands, in a glossy fluted orange bowl. Premium cute toy CGI. LEFT: Kalo hugs a small open pale green recipe book with a red bookmark and a tiny fried egg illustration, smiling. RIGHT: Kalo holds up an adorable ivory and orange spiral desk calendar with a grid of dots and a green check mark. Both face camera, full view, matching scale and lighting, no chopsticks, no loose vegetables, no letters or numbers, no text, no frames, no floor. Clear silhouettes, generous transparent padding on all sides.
