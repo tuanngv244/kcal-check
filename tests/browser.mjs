@@ -73,6 +73,7 @@ try {
       "/food/168568.webp",
       "/food/dish289.webp",
       "/food/dish292.webp",
+      "/food/dish389.webp",
     ]);
     await p.getByLabel("Tìm món").fill("");
     await click("Thêm Phở bò");

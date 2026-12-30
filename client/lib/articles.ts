@@ -1,4 +1,44 @@
-export const articles = [
+import health from "../../data/blog/health.json";
+import cooking from "../../data/blog/cooking.json";
+
+export type Article = {
+  slug: string;
+  title: string;
+  description: string;
+  category?: string;
+  foodId?: string;
+  sections: { title: string; text: string }[];
+  links: { name: string; href: string }[];
+  sources: { name: string; href: string }[];
+};
+export const articleCategories = [
+  {
+    slug: "suc-khoe",
+    name: "Sống khỏe mỗi ngày",
+    description:
+      "Bữa ăn, giấc ngủ và những thói quen nhỏ dễ bắt đầu. Kiến thức phổ thông có nguồn tham khảo, không thay thế tư vấn y tế cá nhân.",
+    image: "/kalo-book.webp",
+  },
+  {
+    slug: "nau-an",
+    name: "Cẩm nang vào bếp",
+    description:
+      "Từ chảo mì không bết đến hộp cơm mang đi. Cách chuẩn bị, chế biến, chia khẩu phần và bảo quản cho căn bếp hằng ngày.",
+    image: "/food/dish314.webp",
+  },
+];
+export function readingMinutes(article: Article) {
+  return Math.max(
+    1,
+    Math.ceil(
+      article.sections
+        .map((s) => s.text)
+        .join(" ")
+        .split(/\s+/).length / 220,
+    ),
+  );
+}
+const basics: Article[] = [
   {
     slug: "cach-tinh-calories-khau-phan",
     title: "Cách tính calories theo khẩu phần bạn thực sự ăn",
@@ -109,3 +149,4 @@ export const articles = [
     sources: [{ name: "Phương pháp và nguồn dữ liệu Kalo", href: "/about" }],
   },
 ];
+export const articles: Article[] = [...health, ...cooking, ...basics];

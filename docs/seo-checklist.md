@@ -68,3 +68,14 @@ Các nguồn triển khai
 - Đã kiểm tra các trang nội dung ở chiều rộng 320, 390 và 1280 px.
 - Build web đạt. Mini App 9,71 MB, còn cảnh báo chunk JavaScript lớn từ bộ thư viện hiện có.
 - Chưa deploy, chưa gửi sitemap lên Google và chưa có số đo traffic hoặc Core Web Vitals thực tế cho phiên bản này.
+
+## Mở rộng thư viện và chuyên mục (30/12/2026)
+
+- [x] Thêm 100 món Âu, Mỹ, Mỹ Latin (`dish301`–`dish400`): 749 món tổng cộng; tên Việt/Anh/Trung/Nhật/Hàn/Tây Ban Nha, thành phần và kcal theo USDA SR Legacy.
+- [x] 100 ảnh WebP riêng; ghi nguồn và prompt trong `ASSETS.md`. Mini App dùng bản ảnh nhỏ hơn để giữ giới hạn gói, web giữ ảnh gốc.
+- [x] Thêm 30 hướng dẫn sức khỏe + 30 cẩm nang nấu ăn; giữ 3 bài cũ (63 bài).
+- [x] Chuyên mục `/blog/category/suc-khoe` và `/blog/category/nau-an`, mục lục, thời gian đọc, bài liên quan, liên kết món ăn.
+- [x] Nguồn sức khỏe: WHO, NHS, FDA, CDC, NIH/NIDDK, EFSA. An toàn bếp: FoodSafety.gov, USDA FSIS, FSA. Phân biệt kiến thức phổ thông, mẹo bếp và dữ liệu khẩu phần; không giả danh thẩm định y khoa hoặc công thức đã thử nghiệm.
+- [x] Metadata, canonical, Article/CollectionPage/ItemList, breadcrumb và sitemap tự động cho nội dung mới.
+- [ ] Kiểm tra dữ liệu, build web/Mini App, giao diện desktop/mobile và PWA sau khi mở rộng.
+- [ ] Triển khai bản mới lên VPS và gửi lại sitemap trong Search Console (sau khi deploy).

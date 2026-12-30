@@ -1,6 +1,6 @@
 # Kalo
 
-Máy tính kcal với 649 món và nguyên liệu, chạy bằng Next.js, Node.js và PostgreSQL. Khách có thể tính, đánh dấu món yêu thích và tải ảnh bữa ăn. Đăng ký bằng email để lưu mẫu bữa ăn và lên lịch.
+Máy tính kcal với 749 món và nguyên liệu, chạy bằng Next.js, Node.js và PostgreSQL. Khách có thể tính, đánh dấu món yêu thích và tải ảnh bữa ăn. Đăng ký bằng email để lưu mẫu bữa ăn và lên lịch.
 
 ## Chọn ngôn ngữ và tìm món
 
@@ -124,7 +124,7 @@ Danh sách tham số trong [analytics.ts](client/lib/analytics.ts) chỉ dùng c
 - Để cập nhật danh mục đã có từ dữ liệu USDA, giải nén [gói CSV](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip), chạy `python3 scripts/import.py /đường/dẫn/thư_mục_chứa_food.csv` rồi khởi động lại ứng dụng. `data/menu.txt` ánh xạ tên Việt/Anh sang mã cho 349 mục gốc. Bộ nhập giữ tên dịch và các mục bổ sung trong danh mục hiện có, sau đó tính lại kcal của công thức. Mỗi món dùng ảnh WebP riêng trong `client/public/food/`, tên tệp trùng mã món. Ví dụ, phở bò dùng `vn57.webp`. Khi thêm món, đặt ảnh cùng mã vào thư mục này. Khi thay đổi danh mục, chạy lại kiểm thử và build.
 - Dữ liệu công khai được đóng gói vào client để tìm kiếm và cộng tức thì. API tính lại từ danh mục trên máy chủ. Mỗi bữa lưu giữ giá trị gốc, đơn vị, nguồn và tổng tại thời điểm ghi. Khi dùng lại, bữa mới áp dụng dữ liệu hiện tại. Lịch lưu ngày địa phương, buổi và múi giờ, chưa có nhắc giờ hay lặp định kỳ.
 - Để cấp quyền duyệt cho một tài khoản đã tạo, đặt `KALO_ADMIN_ID` thành UUID tương ứng trong `kalo_users` và khởi động lại. Mục Tài khoản có chức năng kiểm tra nguồn, ghi quyết định và phiên bản vào `kalo_reviews`. Quyết định chỉ phục vụ rà soát. Thay đổi danh sách công khai qua bộ nhập.
-- Xem [ASSETS.md](ASSETS.md) để biết công cụ và prompt tạo ảnh. Hình Kalo tĩnh được dùng cho logo và làm ảnh dự phòng. 649 món có hình minh họa riêng theo phong cách 3D.
+- Xem [ASSETS.md](ASSETS.md) để biết công cụ và prompt tạo ảnh. Hình Kalo tĩnh được dùng cho logo và làm ảnh dự phòng. 749 món có hình minh họa riêng theo phong cách 3D.
 
 ## Trước khi mở công khai
 

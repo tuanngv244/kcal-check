@@ -173,3 +173,13 @@ Mỗi bảng dùng tên và mô tả món theo thứ tự trái sang phải, t�
 Built-in ImageGen tạo hai tư thế Kalo trên cùng nền trong suốt. Sharp tách từng hình và xuất thành [Kalo ôm sổ](client/public/kalo-book.webp) và [Kalo cầm lịch](client/public/kalo-calendar.webp).
 
 > A transparent PNG sprite sheet, landscape 2:1, two separate equally sized 3D character illustrations for a food planner app, one centered on each half with a wide empty transparent gutter down the center. Match the reference character exactly: super happy plump white rice ball Kalo with glossy black eyes, blush, smiling open mouth, green sprout, tiny rounded white hands, in a glossy fluted orange bowl. Premium cute toy CGI. LEFT: Kalo hugs a small open pale green recipe book with a red bookmark and a tiny fried egg illustration, smiling. RIGHT: Kalo holds up an adorable ivory and orange spiral desk calendar with a grid of dots and a green check mark. Both face camera, full view, matching scale and lighting, no chopsticks, no loose vegetables, no letters or numbers, no text, no frames, no floor. Clear silhouettes, generous transparent padding on all sides.
+
+## 100 món Âu, Mỹ và Mỹ Latin
+
+Built-in ImageGen tạo bốn bảng 5 × 5 cho `dish301` đến `dish400`. Sharp tách theo khoảng trắng giữa các ô và xuất WebP 192 × 192 vào `client/public/food/`. Hình món mang tính minh họa. Bánh su phô mai gougères sử dụng hình bánh phô mai tròn trong bảng cuối.
+
+Prompt chung
+
+> Square sprite sheet of exactly 25 collectible food icons arranged in a strict five by five grid. Each icon centered in its own identical square cell with generous white gutters. Pure white background, no grid lines, no text or numbers. Charming miniature 3D food illustration matching a friendly calorie calculator. Realistic appetizing ingredients, soft rounded shapes, tiny friendly eyes and smile on the dish or food, very subtle blush, soft shadows. Elevated three quarter view. White ceramic dishes where appropriate. No items spilling into another cell. Each food is distinct and recognizable.
+
+Mỗi prompt bổ sung danh sách món bằng tiếng Anh theo thứ tự của 25 mã tương ứng trong `data/catalog.json`. Bảng một gồm món Ý và Pháp, bảng hai gồm món Âu cùng BBQ Mỹ, bảng ba gồm sandwich và món Mỹ–Mexico, bảng bốn gồm món Mỹ Latin và bánh tráng miệng.

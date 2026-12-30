@@ -1,6 +1,13 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
-import { cpSync, readFileSync, readdirSync, statSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+} from "node:fs";
+import sharp from "sharp";
 
 const root = import.meta.dirname;
 const assets = resolve(root, "../client/public");
@@ -40,9 +47,17 @@ export default defineConfig({
     {
       name: "kalo-miniapp-package",
       apply: "build",
-      writeBundle({ dir }) {
+      async writeBundle({ dir }) {
+        // Mini App has a 10 MB package limit; keep the web originals intact.
+        mkdirSync(resolve(dir, "food"), { recursive: true });
+        for (const file of readdirSync(resolve(assets, "food"))) {
+          if (!file.endsWith(".webp")) continue;
+          await sharp(resolve(assets, "food", file))
+            .resize(128, 128, { fit: "inside", withoutEnlargement: true })
+            .webp({ quality: 74, effort: 5 })
+            .toFile(resolve(dir, "food", file));
+        }
         for (const name of [
-          "food",
           "kalo.webp",
           "kalo.glb",
           "plate.webp",

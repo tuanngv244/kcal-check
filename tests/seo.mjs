@@ -1,4 +1,6 @@
 import catalog from "../data/catalog.json" with { type: "json" };
+import healthArticles from "../data/blog/health.json" with { type: "json" };
+import cookingArticles from "../data/blog/cooking.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 const host = process.env.URL || "http://127.0.0.1:3197";
@@ -33,6 +35,15 @@ try {
     catalog.length,
   );
   assert.equal(new Set(paths).size, paths.length);
+  for (const article of [...healthArticles, ...cookingArticles]) {
+    const path = "/blog/" + article.slug;
+    assert.ok(paths.includes(path), path + " sitemap");
+    const response = await p.request.get(host + path);
+    assert.equal(response.status(), 200, path);
+    const html = await response.text();
+    assert.ok(html.includes(article.sections[0].text), path + " static body");
+    assert.ok(html.includes('"@type":"Article"'), path + " schema");
+  }
   const robots = await (await p.request.get(host + "/robots.txt")).text();
   assert.ok(robots.includes("Sitemap: https://ans-game.fun/sitemap.xml"));
   const image = await p.request.get(host + "/og");
@@ -49,6 +60,10 @@ try {
     "/water-calculator",
     "/calories-calculator",
     "/blog",
+    "/blog/category/suc-khoe",
+    "/blog/category/nau-an",
+    "/blog/bua-an-can-bang-hang-ngay",
+    "/blog/luoc-mi-y-khong-bet",
     "/blog/bmr-va-tdee-la-gi",
     "/about",
   ]) {
@@ -79,6 +94,16 @@ try {
       );
     }
   }
+  for (const category of ["suc-khoe", "nau-an"]) {
+    await p.goto(host + "/blog/category/" + category);
+    assert.equal(await p.locator(".blogEntry").count(), 30);
+    await p.locator(".blogEntry").first().click();
+    await p.locator('.articleContents a[href="#phan-2"]').click();
+    assert.ok(p.url().endsWith("#phan-2"));
+  }
+  await p.goto(host + "/blog/luoc-mi-y-khong-bet");
+  await p.locator(".articleFood").click();
+  assert.ok(p.url().endsWith("-dish305"));
   const publicHtml = await (
     await p.request.get(host + "/foods/pho-bo-vn57")
   ).text();
@@ -98,6 +123,7 @@ try {
     "/foods/no-such-food",
     "/foods/category/nope",
     "/blog/no-such-post",
+    "/blog/category/no-such-category",
     "/invalid-calculator",
   ])
     assert.equal((await p.request.get(host + path)).status(), 404, path);
@@ -144,6 +170,8 @@ try {
     ["library", "/foods"],
     ["tool", "/tdee-calculator"],
     ["blog", "/blog"],
+    ["cooking", "/blog/category/nau-an"],
+    ["article", "/blog/luoc-mi-y-khong-bet"],
   ]) {
     await p.goto(host + path);
     for (const width of [390, 1280]) {
