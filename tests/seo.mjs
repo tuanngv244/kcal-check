@@ -1,0 +1,163 @@
+import catalog from "../data/catalog.json" with { type: "json" };
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+const host = process.env.URL || "http://127.0.0.1:3197";
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: ["--enable-unsafe-swiftshader"],
+});
+try {
+  const p = await browser.newPage({
+    serviceWorkers: "block",
+    reducedMotion: "reduce",
+    viewport: { width: 1280, height: 900 },
+  });
+  await p.addInitScript(() => {
+    window.seoEvents = [];
+    window.gtag = (...args) => window.seoEvents.push(args);
+  });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  // No real Analytics traffic from tests.
+  await p.route(/google-analytics\.com|googletagmanager\.com/, (r) =>
+    r.abort(),
+  );
+  const xml = await (await p.request.get(host + "/sitemap.xml")).text();
+  const paths = [
+    ...xml.matchAll(/<loc>https:\/\/ans-game\.fun([^<]*)<\/loc>/g),
+  ].map((m) => m[1] || "/");
+  assert.equal(
+    paths.filter(
+      (p) => p.startsWith("/foods/") && !p.startsWith("/foods/category/"),
+    ).length,
+    catalog.length,
+  );
+  assert.equal(new Set(paths).size, paths.length);
+  const robots = await (await p.request.get(host + "/robots.txt")).text();
+  assert.ok(robots.includes("Sitemap: https://ans-game.fun/sitemap.xml"));
+  const image = await p.request.get(host + "/og");
+  assert.equal(image.status(), 200);
+  assert.match(image.headers()["content-type"], /image\/png/);
+  for (const path of [
+    "/foods",
+    "/foods/pho-bo-vn57",
+    "/foods/category/vn",
+    "/bmi-calculator",
+    "/bmr-calculator",
+    "/tdee-calculator",
+    "/protein-calculator",
+    "/water-calculator",
+    "/calories-calculator",
+    "/blog",
+    "/blog/bmr-va-tdee-la-gi",
+    "/about",
+  ]) {
+    const response = await p.goto(host + path);
+    assert.equal(response.status(), 200, path);
+    assert.equal(await p.locator("h1").count(), 1, path);
+    assert.equal(
+      await p.locator("link[rel=canonical]").getAttribute("href"),
+      "https://ans-game.fun" + path,
+    );
+    assert.ok(
+      await p.locator("meta[name=description]").getAttribute("content"),
+    );
+    assert.ok(
+      await p.locator('meta[property="og:image"]').getAttribute("content"),
+    );
+    for (const data of await p
+      .locator('script[type="application/ld+json"]')
+      .allTextContents())
+      assert.ok(JSON.parse(data)["@type"]);
+    for (const width of [320, 390, 1280]) {
+      await p.setViewportSize({ width, height: 900 });
+      assert.ok(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        path + " " + width,
+      );
+    }
+  }
+  const publicHtml = await (
+    await p.request.get(host + "/foods/pho-bo-vn57")
+  ).text();
+  assert.ok(
+    publicHtml.includes("Khẩu phần tham khảo") && publicHtml.includes("352"),
+  );
+  const www = await p.request.get(host + "/foods", {
+    headers: { host: "www.ans-game.fun" },
+    maxRedirects: 0,
+  });
+  assert.equal(www.status(), 308);
+  assert.equal(www.headers().location, "https://ans-game.fun/foods");
+  const old = await p.request.get(host + "/food/vn57", { maxRedirects: 0 });
+  assert.equal(old.status(), 308);
+  assert.ok(old.headers().location.endsWith("/foods/pho-bo-vn57"));
+  for (const path of [
+    "/foods/no-such-food",
+    "/foods/category/nope",
+    "/blog/no-such-post",
+    "/invalid-calculator",
+  ])
+    assert.equal((await p.request.get(host + path)).status(), 404, path);
+  for (const [path, fields, result] of [
+    ["/bmi-calculator", { kg: "72", cm: "180" }, "22.2"],
+    ["/bmr-calculator", { kg: "70", cm: "175", age: "30" }, "1483"],
+    ["/tdee-calculator", { kg: "70", cm: "175", age: "30" }, "2076"],
+    ["/protein-calculator", { kg: "60" }, "49.8"],
+    ["/water-calculator", {}, "2.0"],
+  ]) {
+    await p.goto(host + path);
+    for (const [key, value] of Object.entries(fields))
+      await p.locator("[name=" + key + "]").fill(value);
+    await p.getByRole("button", { name: "Xem kết quả" }).click();
+    assert.equal(await p.locator(".toolResult strong").innerText(), result);
+    assert.deepEqual(await p.evaluate(() => window.seoEvents), [
+      ["event", "calculator_use", { calculator: path.slice(1) }],
+    ]);
+  }
+  await p.goto(host + "/foods/pho-bo-vn57");
+  await p.locator(".portionTool input").fill("2");
+  assert.equal(await p.locator("output").innerText(), "704 kcal");
+  await p.locator(".portionTool .contentButton").click();
+  await p.waitForFunction(() =>
+    JSON.parse(localStorage.kalo1 || "{}").plate?.some(
+      (e) => e.id === "vn57" && e.qty === 2,
+    ),
+  );
+  await p.reload();
+  await p.waitForFunction(() =>
+    JSON.parse(localStorage.kalo1 || "{}").plate?.some(
+      (e) => e.id === "vn57" && e.qty === 2,
+    ),
+  );
+  await p.goto(host + "/foods/pho-bo-vn57");
+  await p.locator(".portionTool .contentButton").click();
+  await p.waitForFunction(() =>
+    JSON.parse(localStorage.kalo1 || "{}").plate?.some(
+      (e) => e.id === "vn57" && e.qty === 3,
+    ),
+  );
+  for (const [name, path] of [
+    ["food", "/foods/pho-bo-vn57"],
+    ["library", "/foods"],
+    ["tool", "/tdee-calculator"],
+    ["blog", "/blog"],
+  ]) {
+    await p.goto(host + path);
+    for (const width of [390, 1280]) {
+      await p.setViewportSize({ width, height: 900 });
+      await p.screenshot({
+        path: ".kalo/seo-" + name + "-" + width + ".png",
+        fullPage: true,
+      });
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    "OK sitemap, robots, metadata, structured data, redirects, 404, calculators, portions and responsive layouts",
+  );
+} finally {
+  await browser.close();
+}

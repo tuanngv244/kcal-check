@@ -1303,3 +1303,7 @@ dialog::backdrop {
     display: none;
   }
 }
+
+.seoExplore {margin-top:40px;padding-top:26px;border-top:1px solid var(--line)}
+.seoExplore h2 {font-size:23px;margin-bottom:14px}
+.seoExplore>div {display:flex;flex-wrap:wrap;gap:12px 22px;font-size:14px}

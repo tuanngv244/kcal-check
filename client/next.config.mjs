@@ -1,5 +1,15 @@
 import path from "node:path";
 export default {
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.ans-game.fun" }],
+        destination: "https://ans-game.fun/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

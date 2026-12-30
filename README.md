@@ -151,3 +151,17 @@ Vite dùng chung mã React, dữ liệu, mô hình 3D và hình ảnh với webs
 ### Tải bản Testing
 
 Thêm `ZALO_MINI_APP_ID` vào **.env ở thư mục gốc** máy phát triển. Dùng ID của Mini App con do Zalo cấp, giữ nguyên ID ứng dụng cha. Chạy `npm run deploy:mini` để build lại và mở ZMP CLI. CLI dùng tệp riêng `miniapp/.env` cho APP_ID và thông tin đăng nhập. Giữ kín cả hai tệp. Kiểm tra đúng ID, đăng nhập QR khi được hỏi, chọn **Deploy your existing project → dist → Testing**, nhập mô tả rồi quét QR thử nghiệm. Kiểm tra đăng nhập, lưu bữa, đồng bộ sau khi mở lại, quyền riêng tư và chia sẻ trên máy thật. Chỉ gửi duyệt và phát hành qua cổng quản lý khi đã xác thực xong. Lệnh deploy.sh trên VPS không phát hành Mini App.
+
+## SEO và nội dung công khai
+
+Checklist triển khai và hướng dẫn Search Console nằm ở [docs/seo-checklist.md](docs/seo-checklist.md).
+
+- `/foods` và `/foods/category/[category]` liên kết tới toàn bộ danh mục món.
+- `/foods/[ten-mon-id]` có khẩu phần, nguồn, công thức, câu hỏi thường gặp và bộ tính lượng ăn. URL `/food/[id]` tiếng Việt chuyển hướng vĩnh viễn tới trang mới. Các bản ngôn ngữ cũ vẫn truy cập được, có `noindex`.
+- Sáu landing page gồm `/calories-calculator`, `/bmi-calculator`, `/bmr-calculator`, `/tdee-calculator`, `/protein-calculator`, `/water-calculator`. Công cụ calories dùng ứng dụng chính, năm công cụ còn lại tính trên thiết bị.
+- `/blog` chứa bài hướng dẫn trong `client/lib/articles.ts`. Sửa nội dung tại đây rồi build lại để cập nhật HTML và sitemap.
+- `/about` giải thích nguồn, giới hạn dữ liệu và hình ảnh minh họa.
+- `/sitemap.xml` sinh từ danh mục và nội dung hiện có. `/robots.txt`, canonical, Open Graph, `/og` và JSON-LD được tạo cùng bản build.
+- Các URL SEO mới dùng tiếng Việt. Không tạo dữ liệu Protein/Carbs/Fat khi nguồn danh mục chưa có.
+
+Chạy `URL=http://127.0.0.1:3197 npm run test:seo` với bản production đang chạy để kiểm tra metadata, sitemap, redirect, công thức và thao tác thêm món trên Chrome. `npm test` bao gồm kiểm tra công thức và tính duy nhất của URL món. Các trang tài khoản và API không được đưa vào sitemap.

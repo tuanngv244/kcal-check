@@ -1,10 +1,14 @@
+import { meta, origin } from "../lib/seo";
 import "@fontsource-variable/nunito";
 import "@fontsource/baloo-2/800.css";
 import "./style.css";
 export const metadata = {
-  title: "Kalo – Tính kcal bữa ăn",
-  description:
-    "Chọn món Việt, chỉnh khẩu phần và tính năng lượng bữa ăn cùng Kalo.",
+  ...meta(
+    "Kalo – Tính calories món ăn và bữa ăn",
+    "Tra calories món Việt, chỉnh khẩu phần, tính tổng kcal và lưu lịch ăn cùng Kalo. Có thư viện thực phẩm và công cụ dinh dưỡng miễn phí.",
+    "/",
+  ),
+  metadataBase: new URL(origin),
   icons: {
     icon: "/icons/kalo-192.png",
     apple: "/icons/kalo-180.png",

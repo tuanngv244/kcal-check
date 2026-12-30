@@ -15,7 +15,8 @@
     "deploy:mini": "node miniapp/deploy.mjs",
     "test:mini": "node tests/miniapp.mjs",
     "postbuild": "node scripts/build-pwa.mjs",
-    "test:pwa": "node tests/pwa.mjs"
+    "test:pwa": "node tests/pwa.mjs",
+    "test:seo": "node tests/seo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.1",

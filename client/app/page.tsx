@@ -1,4 +1,5 @@
 "use client";
+import { foodPath } from "../lib/food-slug";
 import { translator, languages, isLang } from "../lib/i18n";
 import { track, trackClick } from "../lib/analytics";
 import { asset, miniApp } from "../lib/platform";
@@ -109,6 +110,38 @@ export default function Home() {
         mute(true);
     } catch {}
     init(true);
+    if (!miniApp) {
+      const url = new URL(location.href);
+      const id = url.searchParams.get("food");
+      const food = id ? lookup.get(id) : undefined;
+      if (food) {
+        const entry = {
+          id: food.id,
+          qty: Number(url.searchParams.get("qty") ?? 1),
+          unit: Number(url.searchParams.get("unit") ?? initial(food).unit),
+        };
+        if (entry.qty > 0 && valid(entry)) {
+          set((current) => {
+            const previous = current.find((e) => e.id === food.id);
+            const next = previous
+              ? {
+                  ...entry,
+                  qty:
+                    entry.qty + amount(previous) / units(food)[entry.unit][2],
+                }
+              : entry;
+            return valid(next)
+              ? [...current.filter((e) => e.id !== food.id), next]
+              : current;
+          });
+          track("food_add", { entry_point: "seo" });
+        }
+      }
+      if (id !== null) {
+        for (const key of ["food", "qty", "unit"]) url.searchParams.delete(key);
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
+    }
     if (
       !miniApp &&
       new URLSearchParams(location.search).get("open") === "wheel"
@@ -660,6 +693,19 @@ export default function Home() {
           </section>
           <aside>{contents}</aside>
         </div>
+        {!miniApp && (
+          <section className="seoExplore" aria-label="Khám phá Kalo">
+            <h2>Khám phá cùng Kalo</h2>
+            <div>
+              <a href="/foods">Thư viện calories món ăn</a>
+              <a href="/calories-calculator">Tính calories</a>
+              <a href="/bmi-calculator">Tính BMI</a>
+              <a href="/tdee-calculator">Tính TDEE</a>
+              <a href="/blog">Góc kiến thức</a>
+              <a href="/about">Nguồn dữ liệu</a>
+            </div>
+          </section>
+        )}
         <footer>
           Kalo ·{" "}
           {t(
@@ -722,7 +768,11 @@ export default function Home() {
             <a
               className="text"
               onClick={() => track("ui_click", { control: "food_details" })}
-              href={"/food/" + detail.id + "?lang=" + l}
+              href={
+                l === "vi"
+                  ? foodPath(detail)
+                  : "/food/" + detail.id + "?lang=" + l
+              }
               target="_blank"
             >
               {t("Trang chi tiết món", "Food details")}

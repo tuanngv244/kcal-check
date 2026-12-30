@@ -21,11 +21,12 @@ type Control =
 
 // Keep event payloads closed. Never forward form values, DOM text or meal data.
 type Interaction =
+  | ["calculator_use", { calculator: import("./nutrition-tools").ToolName }]
   | ["ui_click", { control: Control }]
   | ["category_select", { category: (typeof cats)[number][0] }]
   | ["food_search", { has_results: "yes" | "no" }]
   | ["food_info", { entry_point: "card" | "plate" }]
-  | ["food_add", { entry_point: "card" | "detail" | "wheel" }]
+  | ["food_add", { entry_point: "card" | "detail" | "wheel" | "seo" }]
   | ["favorite_change", { action: "add" | "remove" }]
   | ["portion_change", { action: "increase" | "decrease" | "manual" | "unit" }]
   | ["sound_toggle", { sound_state: "on" | "off" }]
