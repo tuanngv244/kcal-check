@@ -12,6 +12,7 @@
 !scripts/run.mjs
 !data/catalog.json
 !data/ingredients.json
+!data/blog/**
 **/.DS_Store
 **/.env*
 

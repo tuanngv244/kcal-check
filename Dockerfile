@@ -7,6 +7,7 @@ COPY client ./client
 COPY scripts/build-pwa.mjs scripts/service-worker.js ./scripts/
 COPY server ./server
 COPY data/catalog.json data/ingredients.json ./data/
+COPY data/blog ./data/blog
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund \
     && rm -rf client/.next/cache
 
