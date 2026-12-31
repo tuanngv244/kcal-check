@@ -21,6 +21,14 @@ type Control =
 
 // Keep event payloads closed. Never forward form values, DOM text or meal data.
 type Interaction =
+  | [
+      "share_link_copy",
+      { destination: "threads" | "facebook"; content_type: "meal" | "wheel" },
+    ]
+  | [
+      "share_handoff",
+      { method: "files" | "link"; content_type: "meal" | "wheel" },
+    ]
   | ["calculator_use", { calculator: import("./nutrition-tools").ToolName }]
   | ["ui_click", { control: Control }]
   | ["category_select", { category: (typeof cats)[number][0] }]
@@ -43,6 +51,7 @@ type Interaction =
       | "meal_remove"
       | "meal_reuse"
       | "meal_image_download"
+      | "wheel_image_download"
       | "pwa_installed"
       | "pwa_link_copy",
     ];

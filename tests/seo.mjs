@@ -102,6 +102,10 @@ try {
     assert.ok(p.url().endsWith("#phan-2"));
   }
   await p.goto(host + "/blog/luoc-mi-y-khong-bet");
+  await p.setViewportSize({ width: 390, height: 900 });
+  assert.ok(await p.locator(".articleContents").isVisible());
+  await p.locator('.articleContents a[href="#phan-4"]').click();
+  assert.ok(p.url().endsWith("#phan-4"));
   await p.locator(".articleFood").click();
   assert.ok(p.url().endsWith("-dish305"));
   const publicHtml = await (

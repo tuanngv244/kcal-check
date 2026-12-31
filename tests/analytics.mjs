@@ -21,6 +21,11 @@ try {
     meal = "secretmeal";
   const user = { email, meals: [], admin: false };
   page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async () => {} },
+    });
+  });
   await page.route("**/*", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -94,6 +99,9 @@ try {
   await click("Lưu bữa ăn");
   await page.locator("dialog input[name=name]").waitFor({ state: "detached" });
   await click("Đóng");
+  await click("Chia sẻ");
+  await click("Sao chép cho Threads");
+  await click("Đóng");
   await click("Xóa hết");
   await click("Đóng");
   await click("Xóa hết");
@@ -122,6 +130,8 @@ try {
     ["ui_click", { control: "save_meal" }],
     ["sign_up", { method: "email" }],
     ["meal_save", { scheduled: "yes" }],
+    ["ui_click", { control: "share_meal" }],
+    ["share_link_copy", { destination: "threads", content_type: "meal" }],
     ["plate_clear", {}],
     ["pwa_install_click", { method: "prompt" }],
     ["pwa_installed", {}],

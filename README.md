@@ -108,6 +108,10 @@ Xem số lượt theo tên sự kiện trong **Báo cáo → Thời gian thực*
 
 Danh sách tham số trong [analytics.ts](client/lib/analytics.ts) chỉ dùng các giá trị định sẵn. Các sự kiện tương tác không gửi thông tin đăng nhập, nội dung tìm kiếm, tên món, khẩu phần hay số kcal.
 
+Chia sẻ bữa ăn và kết quả vòng quay hỗ trợ ảnh xem trước, tải PNG, Web Share khi thiết bị hỗ trợ và sao chép lời nhắn kèm link cho Threads/Facebook. Nút sao chép dùng chiến dịch `kalo_user_share`; ảnh có địa chỉ website để người xem tìm lại Kalo. Xem [docs/social-growth.md](docs/social-growth.md) để phân biệt sao chép/mở hộp chia sẻ với việc đăng bài và thiết lập báo cáo theo nguồn.
+
+Tạo link cho bài đăng riêng bằng `npm run campaign -- --source threads --content mascot_01`. Thêm `--entry wheel` để mở thẳng vòng quay, thay `--source facebook` cho bài Facebook. Lệnh chỉ in link, không đăng nội dung. `npm run test:sharing` kiểm tra chia sẻ và các phương án dự phòng bằng API trình duyệt giả lập trên bản production local.
+
 ## Kiểm tra
 
 - `npm test` chạy kiểm thử dữ liệu, phép tính, tìm kiếm, mô hình GLB và các mốc phản hồi.
@@ -159,7 +163,7 @@ Checklist triển khai và hướng dẫn Search Console nằm ở [docs/seo-che
 - `/foods` và `/foods/category/[category]` liên kết tới toàn bộ danh mục món.
 - `/foods/[ten-mon-id]` có khẩu phần, nguồn, công thức, câu hỏi thường gặp và bộ tính lượng ăn. URL `/food/[id]` tiếng Việt chuyển hướng vĩnh viễn tới trang mới. Các bản ngôn ngữ cũ vẫn truy cập được, có `noindex`.
 - Sáu landing page gồm `/calories-calculator`, `/bmi-calculator`, `/bmr-calculator`, `/tdee-calculator`, `/protein-calculator`, `/water-calculator`. Công cụ calories dùng ứng dụng chính, năm công cụ còn lại tính trên thiết bị.
-- `/blog` chứa bài hướng dẫn trong `client/lib/articles.ts`. Sửa nội dung tại đây rồi build lại để cập nhật HTML và sitemap.
+- `/blog` có 63 bài: 30 hướng dẫn sức khỏe tại `data/blog/health.json`, 30 cẩm nang nấu ăn tại `data/blog/cooking.json` và 3 bài nền tảng trong `client/lib/articles.ts`. Hai chuyên mục là `/blog/category/suc-khoe` và `/blog/category/nau-an`. Sửa nội dung rồi build lại để cập nhật HTML và sitemap; bài sức khỏe cần nguồn phù hợp, cẩm nang bếp liên kết `foodId` để xem khẩu phần mẫu.
 - `/about` giải thích nguồn, giới hạn dữ liệu và hình ảnh minh họa.
 - `/sitemap.xml` sinh từ danh mục và nội dung hiện có. `/robots.txt`, canonical, Open Graph, `/og` và JSON-LD được tạo cùng bản build.
 - Các URL SEO mới dùng tiếng Việt. Không tạo dữ liệu Protein/Carbs/Fat khi nguồn danh mục chưa có.

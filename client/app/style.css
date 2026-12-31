@@ -1061,7 +1061,8 @@ dialog::backdrop {
   margin: 14px 0;
   font-weight: 800;
 }
-.inner :is(input:not([type="checkbox"]), select):not(.controls *, .mealDialog *) {
+.inner
+  :is(input:not([type="checkbox"]), select):not(.controls *, .mealDialog *) {
   display: block;
   border-radius: 12px;
   background: #fffbf7;
@@ -1304,6 +1305,101 @@ dialog::backdrop {
   }
 }
 
-.seoExplore {margin-top:40px;padding-top:26px;border-top:1px solid var(--line)}
-.seoExplore h2 {font-size:23px;margin-bottom:14px}
-.seoExplore>div {display:flex;flex-wrap:wrap;gap:12px 22px;font-size:14px}
+.seoExplore {
+  margin-top: 40px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.seoExplore h2 {
+  font-size: 23px;
+  margin-bottom: 14px;
+}
+.seoExplore > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  font-size: 14px;
+}
+
+.shareActions {
+  margin-top: 18px;
+  text-align: left;
+}
+.sharePreview {
+  display: block;
+  width: 100%;
+  max-height: 290px;
+  object-fit: contain;
+  background: #fff1cd;
+  border-radius: 16px;
+  border: 1px solid #efdfc8;
+  margin-bottom: 18px;
+}
+.shareActions > button {
+  margin-top: 10px;
+}
+.shareDownload {
+  min-height: 46px;
+  border: 1px solid #e7d3bf;
+  border-radius: 14px;
+}
+.shareActions .shareCaptionHint {
+  margin: 22px 0 10px;
+  font-size: 13px;
+  color: #786454;
+}
+.shareChannels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.shareChannels button {
+  min-height: 48px;
+  padding: 10px;
+  border: 1px solid #e7d3bf;
+  background: #fffaf2;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.shareChannels button:hover,
+.shareDownload:hover {
+  background: #fff0d6;
+}
+.shareChannels svg {
+  width: 18px;
+  height: 18px;
+}
+.shareActions .shareFeedback,
+.shareActions .shareImageStatus {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.shareFeedback:empty {
+  display: none;
+}
+.shareActions textarea {
+  display: block;
+  width: 100%;
+  min-height: 140px;
+  padding: 12px;
+  border: 1px solid #dbc9b7;
+  border-radius: 12px;
+  background: #fffaf2;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+.wheelWebShare {
+  margin-top: 14px;
+}
+.wheelWebShare .shareActions {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+@media (max-width: 360px) {
+  .shareChannels {
+    grid-template-columns: 1fr;
+  }
+}

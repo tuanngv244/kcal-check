@@ -77,5 +77,5 @@ Các nguồn triển khai
 - [x] Chuyên mục `/blog/category/suc-khoe` và `/blog/category/nau-an`, mục lục, thời gian đọc, bài liên quan, liên kết món ăn.
 - [x] Nguồn sức khỏe: WHO, NHS, FDA, CDC, NIH/NIDDK, EFSA. An toàn bếp: FoodSafety.gov, USDA FSIS, FSA. Phân biệt kiến thức phổ thông, mẹo bếp và dữ liệu khẩu phần; không giả danh thẩm định y khoa hoặc công thức đã thử nghiệm.
 - [x] Metadata, canonical, Article/CollectionPage/ItemList, breadcrumb và sitemap tự động cho nội dung mới.
-- [ ] Kiểm tra dữ liệu, build web/Mini App, giao diện desktop/mobile và PWA sau khi mở rộng.
+- [x] 20 kiểm thử dữ liệu/logic; build web 841 trang tĩnh, sitemap 833 URL; build Mini App 5,21 MB; kiểm tra SEO của 60 bài, desktop/mobile, liên kết món, PWA offline và Mini App. Đọc lại giao diện và bổ sung ví dụ thực hành riêng cho cả 60 bài.
 - [ ] Triển khai bản mới lên VPS và gửi lại sitemap trong Search Console (sau khi deploy).

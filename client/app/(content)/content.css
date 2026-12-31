@@ -2,6 +2,12 @@
   background: #fdfaf5;
   min-height: 100vh;
 }
+.editorial nav {
+  margin-left: 0;
+}
+.editorial .crumbs {
+  justify-content: flex-start;
+}
 .contentHeader {
   padding: 14px max(24px, calc((100vw - 1120px) / 2));
   display: flex;
@@ -773,5 +779,32 @@
   .articleFood img {
     width: 65px;
     height: 75px;
+  }
+}
+
+/* Override the food-card element styles for long-form editorial content. */
+.editorial .articleProse,
+.editorial .articleContents {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+.editorial .articleProse {
+  border: 0;
+}
+.editorial .articleContents {
+  display: block;
+  border: 0;
+  border-right: 1px solid #dacebd;
+}
+.editorial .blogNavigation {
+  justify-content: flex-start;
+}
+@media (max-width: 850px) {
+  .editorial .articleContents {
+    border: 1px solid #e2d7c9;
+    border-radius: 16px;
+    position: static;
   }
 }

@@ -21,6 +21,7 @@ import {
 import { dailyDishes, localDay, wheelLimit } from "../lib/wheel";
 import { Modal, Picture } from "./components";
 import "./wheel.css";
+import ShareActions from "./share-actions";
 
 type Props = {
   l: Lang;
@@ -122,6 +123,7 @@ function SpinGame({
 }) {
   const t = translator(l);
   const [shareFailed, failShare] = useState(false);
+  const [webShare, showWebShare] = useState(false);
   const rotor = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
   useEffect(() => () => audio.current?.pause(), []);
@@ -139,6 +141,7 @@ function SpinGame({
   });
   function turn() {
     failShare(false);
+    showWebShare(false);
     const disk = rotor.current;
     if (!disk || spinning) return;
     track("wheel_spin", { wheel_mode: custom ? "custom" : "daily" });
@@ -258,6 +261,20 @@ function SpinGame({
           </button>
         )}
       </div>
+      {result && !miniApp && (
+        <div className="wheelWebShare">
+          <button
+            className="text wide"
+            aria-expanded={webShare}
+            onClick={() => showWebShare(!webShare)}
+          >
+            {t("Chia sẻ kết quả", "Share this pick")}
+          </button>
+          {webShare && (
+            <ShareActions items={[initial(result)]} l={l} kind="wheel" />
+          )}
+        </div>
+      )}
       {result && miniApp && (
         <button
           className="text wide"

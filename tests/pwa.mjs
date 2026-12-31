@@ -131,6 +131,14 @@ try {
   await page.getByLabel("Tìm món").fill("");
   await click("Thêm Cơm trắng");
   assert.match(await page.locator(".mobileBar").innerText(), /557 kcal/);
+  await page.locator(".mobileBar").click();
+  await click("Chia sẻ");
+  await page.locator(".sharePreview").evaluate((img) => img.decode());
+  const shareDownload = page.waitForEvent("download");
+  await click("Tải ảnh để chia sẻ");
+  assert.equal((await shareDownload).suggestedFilename(), "Kalo.png");
+  await click("Đóng");
+  await click("Đóng");
   await screenshot(page, "offline");
   await click("Lịch ăn");
   await page

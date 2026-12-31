@@ -129,8 +129,8 @@ export function InstallKalo({ l }: { l: Lang }) {
               </p>
               <p>
                 {t(
-                  "Đang xem trong Zalo? Mở liên kết bằng Safari hoặc Chrome để cài.",
-                  "In Zalo? Open the link in Safari or Chrome to install.",
+                  "Đang xem trong Threads, Facebook hoặc Zalo? Nếu không thấy tùy chọn cài, mở liên kết bằng Safari hoặc Chrome.",
+                  "In Threads, Facebook or Zalo? If the install option is missing, open the link in Safari or Chrome.",
                 )}
               </p>
               <button

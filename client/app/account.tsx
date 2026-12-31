@@ -2,7 +2,7 @@ import { translator } from "../lib/i18n";
 import { miniApp } from "../lib/platform";
 import { track } from "../lib/analytics";
 import { useState, type FormEvent } from "react";
-import { DownloadSimple } from "@phosphor-icons/react";
+import ShareActions from "./share-actions";
 import Meals, { MealArt } from "./meals";
 import {
   type Lang,
@@ -15,7 +15,6 @@ import {
   total,
   valid,
 } from "../lib/food";
-import { download } from "../lib/share";
 import { registrationPassword } from "../lib/password";
 import { dateInZone } from "../lib/streak";
 import { Modal, Source } from "./components";
@@ -436,24 +435,7 @@ export default function Account({
                   {t("Chia sẻ qua Zalo", "Share via Zalo")}
                 </button>
               ) : (
-                <button
-                  className="primary wide"
-                  onClick={() =>
-                    download(items, l)
-                      .then(() => track("meal_image_download"))
-                      .catch(() =>
-                        error(
-                          t(
-                            "Không thể tạo ảnh. Hãy thử với ít món hơn.",
-                            "Could not create an image. Try fewer items.",
-                          ),
-                        ),
-                      )
-                  }
-                >
-                  <DownloadSimple />
-                  {t("Tải ảnh để chia sẻ", "Download share image")}
-                </button>
+                <ShareActions items={items} l={l} />
               )}
             </>
           )}
