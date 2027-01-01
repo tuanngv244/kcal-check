@@ -22,6 +22,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <head>
         {process.env.NODE_ENV === "production" && (
           <script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2758602150824394"
+            crossOrigin="anonymous"
+          />
+        )}
+        {process.env.NODE_ENV === "production" && (
+          <script
             id="kalo-google-tag"
             dangerouslySetInnerHTML={{
               __html: `
