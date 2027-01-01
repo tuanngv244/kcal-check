@@ -1,5 +1,8 @@
 import path from "node:path";
 export default {
+  async rewrites() {
+    return [{ source: "/og", destination: "/kalo-kcal.png" }];
+  },
   async redirects() {
     return [
       {

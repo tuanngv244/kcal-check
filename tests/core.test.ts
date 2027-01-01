@@ -22,6 +22,7 @@ import { comment, crossing } from "../client/lib/comments";
 import { registrationPassword } from "../client/lib/password";
 import milestones from "../client/lib/lines.json";
 import { dateInZone, mealStreak } from "../client/lib/streak";
+import { isReminderDue, mealReminderTimes, reminderMessage, zonedParts } from "../client/lib/reminders";
 
 test("Twenty distinct bilingual voice lines trigger from 300 through 12,000 kcal", () => {
   const entry = initial(foods[0]);
@@ -67,6 +68,29 @@ test("A meal streak counts whole consecutive days and allows today to be unfinis
   const midnight = new Date("2026-12-31T17:00Z");
   assert.equal(dateInZone(midnight, "Asia/Ho_Chi_Minh"), "2027-01-01");
   assert.equal(dateInZone(midnight, "UTC"), "2026-12-31");
+});
+
+test("Meal reminders follow the saved meal timezone and default slot times", () => {
+  assert.deepEqual(mealReminderTimes.map(({ hour }) => hour), [8, 12, 19, 15]);
+  const meal = {
+    id: "breakfast-1",
+    name: "Bánh mì trứng",
+    day: "2027-01-01",
+    slot: 0,
+    zone: "Asia/Ho_Chi_Minh",
+    completed: false,
+  } as const;
+  assert.equal(
+    zonedParts(new Date("2027-01-01T01:15:00Z"), meal.zone).day,
+    meal.day,
+  );
+  assert.equal(isReminderDue(meal, new Date("2027-01-01T01:15:00Z")), true);
+  assert.equal(isReminderDue(meal, new Date("2027-01-01T00:20:00Z")), false);
+  assert.equal(
+    isReminderDue({ ...meal, completed: true }, new Date("2027-01-01T01:15:00Z")),
+    false,
+  );
+  assert.match(reminderMessage(meal, "vi"), /Bánh mì trứng/);
 });
 import { dailyDishes, localDay, wheelSelection } from "../client/lib/wheel";
 

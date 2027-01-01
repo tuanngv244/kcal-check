@@ -7,7 +7,7 @@ import {
 import { lookup, display } from "../../../../lib/food";
 import { foodPath } from "../../../../lib/food-slug";
 import { ArticleList } from "../list";
-import { meta, origin } from "../../../../lib/seo";
+import { meta, origin, shareImage } from "../../../../lib/seo";
 import { Breadcrumb, JsonLd } from "../../ui";
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
@@ -54,7 +54,7 @@ export default async function Article({ params }: Props) {
             url: origin + "/about",
           },
           publisher: { "@type": "Organization", name: "Kalo", url: origin },
-          image: origin + "/og",
+          image: origin + shareImage,
         }}
       />
       <div className="blogArticleLayout">

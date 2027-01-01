@@ -18,6 +18,7 @@ import {
 import { registrationPassword } from "../lib/password";
 import { dateInZone } from "../lib/streak";
 import { Modal, Source } from "./components";
+import { requestMealNotifications } from "../lib/reminders";
 
 type User = {
   email: string | null;
@@ -173,6 +174,7 @@ export default function Account({
         values,
         panel === "profile" ? "" : panel,
       );
+    if (schedule && values.day) void requestMealNotifications();
     send(
       "save",
       {

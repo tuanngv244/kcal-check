@@ -63,6 +63,34 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "KALO_MEAL_REMINDER") return;
+  event.waitUntil(
+    self.registration.showNotification(event.data.title || "Kalo", {
+      body: event.data.body || "Tới giờ ăn rồi đó!",
+      tag: event.data.tag || "kalo-meal-reminder",
+      icon: "/icons/kalo-192.png",
+      badge: "/icons/kalo-192.png",
+      data: { url: "/?open=calendar" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      const existing = clients.find((client) => "focus" in client);
+      if (existing) {
+        existing.focus();
+        existing.navigate(event.notification.data?.url || "/");
+        return;
+      }
+      return self.clients.openWindow(event.notification.data?.url || "/");
+    }),
+  );
+});
+
 // Safari requests MP3 byte ranges even for short effects.
 async function audioRange(response, range) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(range);

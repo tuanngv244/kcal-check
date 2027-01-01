@@ -36,6 +36,7 @@ import { translator } from "../lib/i18n";
 import { asset } from "../lib/platform";
 import { dateInZone, mealStreak } from "../lib/streak";
 import { Modal, Picture } from "./components";
+import { ReminderToggle } from "./meal-reminders";
 import "./meals.css";
 
 type View = "saved" | "calendar";
@@ -439,6 +440,7 @@ export default function Meals({
         {calendar ? (
           <>
             <Week {...{ day, l, onDay, today, streak }} />
+            <ReminderToggle l={l} />
             <div
               className={progress ? "mealSummary" : "emptyPlan"}
               role="status"

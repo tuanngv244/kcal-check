@@ -56,6 +56,7 @@ import { useFeedback } from "./use-feedback";
 import { comment } from "../lib/comments";
 import { cats, Picture, Source, Modal } from "./components";
 import Account, { type Panel } from "./account";
+import { MealReminders } from "./meal-reminders";
 
 export default function Home() {
   const [l, lang] = useState<Lang>("vi");
@@ -758,6 +759,7 @@ export default function Home() {
           </div>
         </Modal>
       )}
+      <MealReminders meals={account?.meals ?? []} l={l} />
       {detail && (
         <Modal l={l} title={detail[l]} close={() => view(undefined)}>
           <div className="image">
