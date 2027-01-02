@@ -224,6 +224,22 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.editorial .privacyLinks {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0 24px;
+  line-height: 2.5;
+  padding-bottom: 0;
+}
+.privacyLinks ~ h2[id] {
+  scroll-margin-top: 24px;
+}
+@media (max-width: 540px) {
+  .privacyLinks {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 .prose .formula {
   background: #f3eddf;
   border-left: 3px solid #d97640;
@@ -799,29 +815,6 @@
   }
 }
 
-/* Override the food-card element styles for long-form editorial content. */
-.editorial .articleProse,
-.editorial .articleContents {
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-  transform: none;
-}
-.editorial .articleProse {
-  border: 0;
-}
-.editorial .articleContents {
-  display: block;
-  border: 0;
-  border-right: 1px solid #dacebd;
-}
 .editorial .blogNavigation {
   justify-content: flex-start;
-}
-@media (max-width: 850px) {
-  .editorial .articleContents {
-    border: 1px solid #e2d7c9;
-    border-radius: 16px;
-    position: static;
-  }
 }

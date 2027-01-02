@@ -620,7 +620,10 @@ export default function Home() {
                   selected = plate.find((v) => v.id === f.id),
                   liked = fav.includes(f.id);
                 return (
-                  <article key={f.id} className={selected ? "selected" : ""}>
+                  <article
+                    key={f.id}
+                    className={selected ? "foodCard selected" : "foodCard"}
+                  >
                     <button
                       className="dish"
                       onClick={() => add(f, "card")}
@@ -697,7 +700,7 @@ export default function Home() {
               )
             )}
           </section>
-          <aside>{contents}</aside>
+          <aside className="plateSidebar">{contents}</aside>
         </div>
         {!miniApp && (
           <section className="seoExplore" aria-label="Khám phá Kalo">

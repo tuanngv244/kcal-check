@@ -393,8 +393,8 @@ kbd {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
-article,
-aside,
+.foodCard,
+.plateSidebar,
 .none {
   border-radius: 22px;
   border: 1px solid var(--line);
@@ -402,7 +402,7 @@ aside,
   box-shadow: var(--shadow);
   position: relative;
 }
-article {
+.foodCard {
   transition:
     box-shadow 0.18s,
     border-color 0.18s,
@@ -438,7 +438,7 @@ article {
     transform: translateY(-2px) rotate(-3deg) scale(1.03);
   }
 }
-article h3 {
+.foodCard h3 {
   overflow-wrap: anywhere;
   font-size: 17px;
   line-height: 1.26;
@@ -494,8 +494,8 @@ article h3 {
   font-size: 18px;
   opacity: 0;
 }
-article:focus-within .info,
-article:hover .info {
+.foodCard:focus-within .info,
+.foodCard:hover .info {
   opacity: 1;
 }
 .heart:hover,
@@ -503,17 +503,17 @@ article:hover .info {
 .info:hover {
   color: var(--orange);
 }
-.selected {
+.foodCard.selected {
   border-color: #ff9256;
   box-shadow: 0 0 0 1px #ff9256;
 }
-.selected .plus,
-article:hover .plus {
+.foodCard.selected .plus,
+.foodCard:hover .plus {
   color: white;
   background: var(--orange);
 }
 @media (hover: hover) {
-  article:hover {
+  .foodCard:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 16px #9a5d1617;
     border-color: #ffbc94;
@@ -524,7 +524,7 @@ article:hover .plus {
     opacity: 1;
   }
 }
-aside {
+.plateSidebar {
   position: sticky;
   top: 16px;
   padding: 22px 23px 23px;
@@ -762,13 +762,13 @@ dialog::backdrop {
   .dish {
     padding: 10px 12px 15px;
   }
-  aside {
+  .plateSidebar {
     padding: 18px;
   }
-  article .image {
+  .foodCard .image {
     height: 120px;
   }
-  article .photo {
+  .foodCard .photo {
     width: 112px;
   }
   .plus {
@@ -777,7 +777,7 @@ dialog::backdrop {
     right: 9px;
     bottom: 13px;
   }
-  article h3 {
+  .foodCard h3 {
     font-size: 16px;
   }
   .nutrition,
@@ -817,7 +817,7 @@ dialog::backdrop {
   .workspace {
     display: block;
   }
-  aside {
+  .plateSidebar {
     display: none;
   }
   .grid {
@@ -984,13 +984,13 @@ dialog::backdrop {
   .track {
     gap: 7px;
   }
-  article {
+  .foodCard {
     border-radius: 18px;
   }
-  article .photo {
+  .foodCard .photo {
     width: 105px;
   }
-  article .image {
+  .foodCard .image {
     height: 113px;
   }
   .dish {

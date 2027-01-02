@@ -104,6 +104,18 @@ try {
       );
     if (path === "/contact")
       assert.equal(await p.locator('a[href^="mailto:"]').count(), 1);
+    const prose = p.locator("article.prose");
+    if (await prose.count()) {
+      await prose.hover({ position: { x: 12, y: 12 } });
+      assert.deepEqual(
+        await prose.evaluate((node) => {
+          const style = getComputedStyle(node);
+          return [style.borderWidth, style.boxShadow, style.transform];
+        }),
+        ["0px", "none", "none"],
+        path + " must not inherit food card styles on hover",
+      );
+    }
     assert.equal(await p.locator("h1").count(), 1, path);
     assert.equal(
       await p.locator("link[rel=canonical]").getAttribute("href"),

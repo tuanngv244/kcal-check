@@ -18,11 +18,11 @@ export default function Privacy() {
           tài khoản. Khi bạn lưu một bữa vào lịch, Kalo cần tài khoản để bạn có
           thể mở lại bữa đó trên các thiết bị khác.
         </p>
-        <p>
-          <a href="#quang-cao">Cookie quảng cáo</a> ·{" "}
-          <a href="#lua-chon">Quản lý và xóa dữ liệu</a> ·{" "}
+        <nav className="privacyLinks" aria-label="Liên kết nhanh">
+          <a href="#quang-cao">Cookie quảng cáo</a>
+          <a href="#lua-chon">Quản lý và xóa dữ liệu</a>
           <a href="/contact">Liên hệ Kalo</a>
-        </p>
+        </nav>
         <h2>Dữ liệu trên thiết bị</h2>
         <p>
           Kalo lưu đĩa hiện tại, món yêu thích, lựa chọn vòng quay, ngôn ngữ và
