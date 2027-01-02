@@ -49,6 +49,11 @@ export default async function Detail({ params, searchParams }: Props) {
       </h2>
       <Source l={l} food={f} />
       <a href="/">{translator(l)("Về máy tính kcal", "Back to calculator")}</a>
+      <footer>
+        <a href="/privacy">{translator(l)("Quyền riêng tư", "Privacy")}</a>
+        {" · "}
+        <a href="/contact">{translator(l)("Liên hệ", "Contact")}</a>
+      </footer>
     </main>
   );
 }

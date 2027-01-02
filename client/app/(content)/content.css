@@ -252,6 +252,15 @@
 .tableScroll {
   overflow: auto;
 }
+.ingredientEnergy :is(td, th):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.contactHero .contentButton {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .prose details {
   border-bottom: 1px solid var(--line);
   padding: 16px 0;
@@ -395,6 +404,14 @@
   }
 }
 @media (max-width: 600px) {
+  .contactHero h1 {
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+  }
+  .prose .ingredientEnergy :is(td, th) {
+    padding: 10px 6px;
+  }
   .contentHeader {
     padding: 12px 16px;
     gap: 12px;

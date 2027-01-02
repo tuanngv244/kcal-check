@@ -56,8 +56,8 @@ export default function About() {
         <h2>Gặp dữ liệu chưa khớp?</h2>
         <p>
           Hãy đối chiếu nhãn sản phẩm, gram phần ăn được và đường dẫn nguồn trên
-          trang món. Hiện chưa có biểu mẫu nhận đề xuất công khai. Tài khoản
-          quản trị có thể kiểm tra nguồn trong ứng dụng.
+          trang món. Nếu vẫn thấy khác biệt, hãy{" "}
+          <a href="/contact">gửi tên món và nguồn đối chiếu cho Kalo</a>.
         </p>
         <a className="contentButton" href="/foods">
           Khám phá thư viện món

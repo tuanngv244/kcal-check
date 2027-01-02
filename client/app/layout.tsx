@@ -1,4 +1,5 @@
 import { meta, origin } from "../lib/seo";
+import { publisherId } from "./adsense";
 import "@fontsource-variable/nunito";
 import "@fontsource/baloo-2/800.css";
 import "./style.css";
@@ -9,6 +10,7 @@ export const metadata = {
     "/",
   ),
   metadataBase: new URL(origin),
+  other: { "google-adsense-account": publisherId },
   icons: {
     icon: "/icons/kalo-192.png",
     apple: "/icons/kalo-180.png",
@@ -22,17 +24,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <head>
         {process.env.NODE_ENV === "production" && (
           <script
-            async
-            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2758602150824394"
-            crossOrigin="anonymous"
-          />
-        )}
-        {process.env.NODE_ENV === "production" && (
-          <script
             id="kalo-google-tag"
             dangerouslySetInnerHTML={{
               __html: `
-                if (["ans-game.fun", "www.ans-game.fun"].includes(location.hostname)) {
+                if (["ans-game.fun", "www.ans-game.fun"].includes(location.hostname)
+                    && !["/privacy", "/contact"].includes(location.pathname)) {
                   window.dataLayer = window.dataLayer || [];
                   window.gtag = function () { window.dataLayer.push(arguments); };
                   window.gtag("js", new Date());

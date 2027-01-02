@@ -9,6 +9,7 @@ import { foodPath } from "../../../../lib/food-slug";
 import { ArticleList } from "../list";
 import { meta, origin, shareImage } from "../../../../lib/seo";
 import { Breadcrumb, JsonLd } from "../../ui";
+import { AdSense } from "../../../adsense";
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -30,6 +31,7 @@ export default async function Article({ params }: Props) {
     .slice(0, 4);
   return (
     <>
+      <AdSense />
       <Breadcrumb
         items={[
           { name: "Góc kiến thức", path: "/blog" },

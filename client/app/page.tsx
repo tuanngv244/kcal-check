@@ -113,6 +113,11 @@ export default function Home() {
     init(true);
     if (!miniApp) {
       const url = new URL(location.href);
+      if (url.searchParams.get("open") === "privacy") {
+        open("privacy");
+        url.searchParams.delete("open");
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
       const id = url.searchParams.get("food");
       const food = id ? lookup.get(id) : undefined;
       if (food) {
@@ -713,12 +718,25 @@ export default function Home() {
             "Năng lượng chỉ mang tính tham khảo.",
             "Energy values are estimates.",
           )}{" "}
-          <button
-            className="text"
-            onClick={trackClick("privacy", () => open("privacy"))}
-          >
-            {t("Quyền riêng tư", "Privacy")}
-          </button>
+          {miniApp || offline ? (
+            <button
+              className="text"
+              onClick={trackClick("privacy", () => open("privacy"))}
+            >
+              {t("Quyền riêng tư", "Privacy")}
+            </button>
+          ) : (
+            <>
+              <a
+                href="/privacy"
+                onClick={() => track("ui_click", { control: "privacy" })}
+              >
+                {t("Quyền riêng tư", "Privacy")}
+              </a>
+              {" · "}
+              <a href="/contact">{t("Liên hệ", "Contact")}</a>
+            </>
+          )}
         </footer>
       </main>
       {speech && !sheet && (

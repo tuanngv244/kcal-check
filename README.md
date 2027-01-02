@@ -89,9 +89,21 @@ Nhấn biểu tượng vòng quay cạnh nút tài khoản để chơi ngay, k�
 
 Trong **Tự chọn món**, tìm từ 2 đến 10 món trong toàn bộ danh mục hoặc dùng **Lấy 10 món hôm nay** để chỉnh danh sách gợi ý. Nhấn **Áp dụng** để lưu trên trình duyệt này. Để quay về chế độ tự đổi mỗi ngày, chọn **Bỏ chọn tất cả** rồi **Dùng mặc định**.
 
+## Google AdSense
+
+Trang chủ dùng thẻ `google-adsense-account` để [xác minh quyền sở hữu](https://support.google.com/adsense/answer/7584263?hl=vi). Mã tải quảng cáo chỉ nằm trên trang chi tiết món tiếng Việt và bài viết. Khi đổi tài khoản, cập nhật đồng thời `client/app/adsense.tsx` và `client/public/ads.txt`.
+
+Trước khi gửi xét duyệt lại, hãy kiểm tra các mục sau trên bản đã triển khai.
+
+- [ ] Mở [ads.txt](https://ans-game.fun/ads.txt), xác nhận HTTP 200 và đối chiếu mã nhà xuất bản với AdSense → Trang web → ans-game.fun. [Google khuyến nghị dùng ads.txt](https://support.google.com/adsense/answer/12171612?hl=vi).
+- [ ] Mở [Quyền riêng tư](https://ans-game.fun/privacy) và [Liên hệ](https://ans-game.fun/contact) khi chưa đăng nhập. Đối chiếu mô tả cookie với nhà cung cấp thực tế trong AdSense và các thẻ trong GTM.
+- [ ] Trong mục Quyền riêng tư và thông báo của AdSense, kiểm tra thiết lập thu thập sự đồng ý và URL chính sách. Nếu phân phát quảng cáo cá nhân hóa tại EEA, Anh hoặc Thụy Sĩ, dùng [CMP được Google chứng nhận](https://support.google.com/adsense/answer/13554116?hl=vi).
+- [ ] Kiểm tra bản xem trước của Quảng cáo tự động trên điện thoại. Loại trừ vị trí chồng lên bộ tính khẩu phần, nút thêm món và điều hướng.
+- [ ] Đối chiếu [lý do Google nêu trong email hoặc tài khoản](https://support.google.com/adsense/answer/81904?hl=vi), xử lý các mục còn thiếu rồi mới xác nhận và gửi lại.
+
 ## Google Analytics 4
 
-Bản web production tải thẻ `GTM-5F9F42V9` trên `ans-game.fun` và `www.ans-game.fun`. Thẻ đã kết nối với luồng Kalo `G-6DV4M6KW88`. Tránh cài thêm thẻ cho cùng luồng để không đếm trùng lượt xem. Mini App và localhost không tải thẻ. Kalo bỏ qua tương tác khi thiết bị ngoại tuyến.
+Bản web production tải thẻ `GTM-5F9F42V9` trên `ans-game.fun` và `www.ans-game.fun`, trừ trang quyền riêng tư và liên hệ. Thẻ đã kết nối với luồng Kalo `G-6DV4M6KW88`. Tránh cài thêm thẻ cho cùng luồng để không đếm trùng lượt xem. Mini App và localhost không tải thẻ. Kalo bỏ qua tương tác khi thiết bị ngoại tuyến.
 
 | Thao tác | Sự kiện | Cách đọc |
 | --- | --- | --- |

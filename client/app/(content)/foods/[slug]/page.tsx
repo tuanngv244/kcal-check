@@ -22,6 +22,8 @@ import {
 } from "../../../../lib/seo";
 import { Breadcrumb, FoodCards, JsonLd } from "../../ui";
 import Portion from "./portion";
+import { AdSense } from "../../../adsense";
+import { articles } from "../../../../lib/articles";
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -51,12 +53,30 @@ export default async function FoodPage({ params }: Props) {
   const e = initial(f),
     portion = e.qty + " " + label(units(f)[e.unit], "vi"),
     energy = display(kcal(e));
+  const terms = new Set(f.vi.toLowerCase().split(" "));
   const related = foods
     .filter((x) => x.cat === f.cat && x.id !== f.id)
+    .map((food) => ({
+      food,
+      matches: food.vi
+        .toLowerCase()
+        .split(" ")
+        .filter((word) => terms.has(word)).length,
+    }))
+    .sort((a, b) => b.matches - a.matches)
+    .map(({ food }) => food)
     .slice(0, 6);
+  const guides = articles.filter((a) => a.foodId === f.id);
+  const parts = f.parts
+    ?.map(([id, grams]) => {
+      const ref = lookup.get(id) ?? ingredients[id as keyof typeof ingredients];
+      return { id, name: ref.vi, grams, energy: (grams * ref.kcal) / 100 };
+    })
+    .sort((a, b) => b.energy - a.energy);
   const path = foodPath(f);
   return (
     <>
+      <AdSense />
       <Breadcrumb
         items={[
           { name: "Thư viện món ăn", path: "/foods" },
@@ -119,10 +139,27 @@ export default async function FoodPage({ params }: Props) {
                 </tr>
               </thead>
               <tbody>
+                {!recipe(f) &&
+                  f.units.map(
+                    (unit, i) =>
+                      i !== e.unit && (
+                        <tr key={"unit-" + i}>
+                          <td>
+                            1 {label(unit, "vi")} ({unit[2]} g)
+                          </td>
+                          <td>
+                            {display(kcal({ id: f.id, qty: 1, unit: i }))} kcal
+                          </td>
+                        </tr>
+                      ),
+                  )}
                 {[0.5, 1, 1.5, 2].map((mult) => (
                   <tr key={mult}>
                     <td>
                       {e.qty * mult} {label(units(f)[e.unit], "vi")}
+                      {!recipe(f) &&
+                        e.unit < f.units.length &&
+                        " (" + Number((amount(e) * mult).toFixed(3)) + " g)"}
                     </td>
                     <td>{display(kcal({ ...e, qty: e.qty * mult }))} kcal</td>
                   </tr>
@@ -141,25 +178,42 @@ export default async function FoodPage({ params }: Props) {
               ? display(f.kcal) + " kcal × số suất"
               : f.kcal + " kcal × khối lượng (g) ÷ 100"}
           </p>
-          {f.parts && (
+          {parts && (
             <>
-              <h2>Trong khẩu phần này có gì?</h2>
+              <h2>Nguyên liệu nào đóng góp nhiều kcal nhất?</h2>
               <p>
-                Công thức tham khảo của Kalo dùng các nguyên liệu sau. Khối
-                lượng không đại diện cho mọi quán hoặc mọi cách nấu.
+                Trong {portion} theo công thức của Kalo, {parts[0].grams} g{" "}
+                {parts[0].name.toLowerCase()} đóng góp khoảng{" "}
+                <strong>{display(parts[0].energy)} kcal</strong>. Nếu chỉ thay
+                đổi lượng nguyên liệu này, bạn có thể tính riêng phần chênh lệch
+                thay vì tăng giảm cả suất.
               </p>
-              <ul>
-                {f.parts.map(([id, grams]) => {
-                  const ref =
-                    lookup.get(id) ??
-                    ingredients[id as keyof typeof ingredients];
-                  return (
-                    <li key={id}>
-                      <a href={usdaUrl(id)}>{ref.vi}</a> · {grams} g
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="tableScroll">
+                <table className="ingredientEnergy">
+                  <thead>
+                    <tr>
+                      <th scope="col">Nguyên liệu</th>
+                      <th scope="col">Lượng</th>
+                      <th scope="col">Kcal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {parts.map(({ id, name, grams, energy }) => (
+                      <tr key={id}>
+                        <td>
+                          <a href={usdaUrl(id)}>{name}</a>
+                        </td>
+                        <td>{grams} g</td>
+                        <td>{display(energy)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p>
+                Kalo tính tổng trước khi làm tròn từng dòng. Nhấn tên nguyên
+                liệu để xem dữ liệu gốc của USDA.
+              </p>
             </>
           )}
           <h2>Nguồn và giới hạn dữ liệu</h2>
@@ -198,23 +252,11 @@ export default async function FoodPage({ params }: Props) {
               liệu trên nhãn của đúng sản phẩm.
             </p>
           </details>
-          <details>
-            <summary>
-              Tôi ăn nhiều hoặc ít hơn một phần thì tính thế nào?
-            </summary>
-            <p>
-              Chọn số lượng và đơn vị trong bộ tính trên trang. Bạn có thể thêm
-              kết quả vào đĩa, rồi thêm các món khác để cộng năng lượng cả bữa.
+          {guides.map((guide) => (
+            <p key={guide.slug}>
+              <a href={"/blog/" + guide.slug}>{guide.title} →</a>
             </p>
-          </details>
-          <details>
-            <summary>Vì sao số calories ở nơi khác khác với Kalo?</summary>
-            <p>
-              Khác biệt có thể đến từ định lượng, nguyên liệu, trạng thái sống
-              hoặc chín và cách lấy số liệu. So sánh cùng đơn vị và cùng khẩu
-              phần trước khi đối chiếu.
-            </p>
-          </details>
+          ))}
           <p>
             <a href="/blog/cach-tinh-calories-khau-phan">
               Hướng dẫn đọc kcal và khẩu phần →

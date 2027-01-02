@@ -19,6 +19,8 @@ export default function ContentLayout({
       <main className="contentMain">{children}</main>
       <footer className="contentFooter">
         <a href="/about">Nguồn dữ liệu & phương pháp</a>
+        <a href="/privacy">Quyền riêng tư và cookie</a>
+        <a href="/contact">Liên hệ</a>
         <a href="/">Tính kcal bữa ăn</a>
         <p>Kalo · Cùng bạn hiểu hơn về bữa ăn mỗi ngày.</p>
       </footer>

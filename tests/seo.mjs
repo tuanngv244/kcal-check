@@ -20,9 +20,10 @@ try {
   });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  // No real Analytics traffic from tests.
-  await p.route(/google-analytics\.com|googletagmanager\.com/, (r) =>
-    r.abort(),
+  // Avoid live ad requests and Analytics traffic from tests.
+  await p.route(
+    /google-analytics\.com|googletagmanager\.com|googlesyndication\.com/,
+    (r) => r.abort(),
   );
   const xml = await (await p.request.get(host + "/sitemap.xml")).text();
   const paths = [
@@ -35,6 +36,21 @@ try {
     catalog.length,
   );
   assert.equal(new Set(paths).size, paths.length);
+  for (const path of ["/privacy", "/contact"]) assert.ok(paths.includes(path));
+  const ads = await p.request.get(host + "/ads.txt");
+  assert.equal(ads.status(), 200);
+  assert.match(ads.headers()["content-type"], /^text\/plain/);
+  const publisher = (await ads.text())
+    .trim()
+    .match(/^google\.com, (pub-\d{16}), DIRECT, f08c47fec0942fa0$/);
+  assert.ok(publisher);
+  const home = await (await p.request.get(host)).text();
+  assert.ok(
+    home.includes(`name="google-adsense-account" content="ca-${publisher[1]}"`),
+  );
+  assert.ok(!home.includes("adsbygoogle.js"));
+  for (const path of ["/privacy", "/contact"])
+    assert.ok(home.includes(`href="${path}"`));
   for (const article of [...healthArticles, ...cookingArticles]) {
     const path = "/blog/" + article.slug;
     assert.ok(paths.includes(path), path + " sitemap");
@@ -52,6 +68,7 @@ try {
   for (const path of [
     "/foods",
     "/foods/pho-bo-vn57",
+    "/foods/com-tam-suon-trung-dish001",
     "/foods/category/vn",
     "/bmi-calculator",
     "/bmr-calculator",
@@ -66,9 +83,27 @@ try {
     "/blog/luoc-mi-y-khong-bet",
     "/blog/bmr-va-tdee-la-gi",
     "/about",
+    "/privacy",
+    "/contact",
   ]) {
     const response = await p.goto(host + path);
     assert.equal(response.status(), 200, path);
+    const monetized = /^\/(foods|blog)\/(?!category\/)/.test(path);
+    const scripts = p.locator('head script[src*="adsbygoogle.js"]');
+    assert.equal(await scripts.count(), monetized ? 1 : 0, path);
+    if (monetized)
+      assert.ok(
+        (await scripts.getAttribute("src")).endsWith(
+          "client=ca-" + publisher[1],
+        ),
+      );
+    if (path.endsWith("-dish001"))
+      assert.match(
+        await p.locator(".ingredientEnergy").innerText(),
+        /200 g\s+260/,
+      );
+    if (path === "/contact")
+      assert.equal(await p.locator('a[href^="mailto:"]').count(), 1);
     assert.equal(await p.locator("h1").count(), 1, path);
     assert.equal(
       await p.locator("link[rel=canonical]").getAttribute("href"),
@@ -94,6 +129,12 @@ try {
       );
     }
   }
+  await p.goto(host + "/privacy");
+  await p.locator('a[href="/?open=privacy"]').click();
+  await p
+    .getByRole("button", { name: "Xóa dữ liệu trên trình duyệt này" })
+    .waitFor();
+  assert.equal(new URL(p.url()).search, "");
   for (const category of ["suc-khoe", "nau-an"]) {
     await p.goto(host + "/blog/category/" + category);
     assert.equal(await p.locator(".blogEntry").count(), 30);

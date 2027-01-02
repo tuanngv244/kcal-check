@@ -8,9 +8,7 @@ Use case: stylized-concept. Create one beautiful original 3D mascot illustration
 
 ## Ảnh chia sẻ Kalo
 
-[Ảnh 1200 × 630](client/public/kalo-kcal.png) được tạo bằng ImageGen tích hợp, dùng lần lượt `kalo.webp`, `food/vn57.webp` và `food/vn62.webp` trong `client/public` làm tham chiếu. Xuất PNG bằng Sharp.
-
-> Use case: ads-marketing. Design a finished full-bleed horizontal social link cover for the Vietnamese food calorie app Kalo. Wide landscape 1.91:1, 1200×630 composition. Image 1 is the exact mascot identity reference, images 2 and 3 are food references. Preserve Kalo's adorable happy white rice ball with glossy eyes, pink cheeks, two sprout leaves, waving paw, chopsticks, fluted orange bowl. Give Kalo a huge close-up on the right, popping up behind a beautiful steaming bowl of beef phở with fresh herbs and a crusty Vietnamese bánh mì in the foreground. Render the food delicious and realistic, no faces on the food. A few herb leaves in the air, white hand-drawn action strokes, bright soft studio sunlight, charming polished 3D tactile quality. Use a refreshing light mint green background, a soft darker mint swoosh behind Kalo, and a little pale green gingham tablecloth at the bottom right. No yellow or beige backdrop. On the left a tight strong typographic composition: small but prominent rounded orange "Kalo" wordmark with a tiny green sprout above it, then an extra bold chunky rounded headline with perfect Vietnamese diacritics, line 1 "Bữa này" line 2 "bao nhiêu" in deep dark chocolate brown, line 3 "kcal?" oversized vivid tangerine-orange with a playful hand-drawn underline. Beautiful editorial lettering. Make all text legible on mobile. These four lines are the ONLY text, exactly as given. No additional labels, no UI, no cards, no borders, no website address. Keep important letters and eyes well inside the frame with 8% safe margins.
+[Ảnh 1200 × 630](client/public/kalo-kcal.png) dùng mascot gốc, màu cam `#fa6326` và hai font Baloo 2, Nunito của Kalo. Chạy `node scripts/share-cover.mjs` từ thư mục gốc trên máy có Chrome để xuất lại ảnh khi thay đổi bố cục. Bản deploy dùng trực tiếp file PNG.
 
 ## PWA
 

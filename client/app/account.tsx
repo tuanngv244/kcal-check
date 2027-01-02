@@ -327,6 +327,14 @@ export default function Account({
                       "Kalo uses Google Analytics to measure page views, clicks and actions such as adding food, spinning the wheel and saving meals. These events exclude your email, password, search terms and meal contents. Google Analytics may store cookies on your device.",
                     )}
                   </p>
+                  <p>
+                    <a href="/privacy">
+                      {t(
+                        "Cookie quảng cáo và lựa chọn quyền riêng tư",
+                        "Advertising cookies and privacy choices",
+                      )}
+                    </a>
+                  </p>
                 </>
               )}
               <button

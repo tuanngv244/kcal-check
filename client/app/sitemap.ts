@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/foods",
     "/blog",
     "/about",
+    "/privacy",
+    "/contact",
     ...articleCategories.map((x) => "/blog/category/" + x.slug),
     ...toolNames.map((x) => "/" + x),
     ...Object.keys(categories).map((x) => "/foods/category/" + x),

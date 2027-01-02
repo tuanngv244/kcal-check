@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { foods } from "./food";
 import { foodPath, foodSlug } from "./food-slug";
 export const origin = "https://ans-game.fun";
-export const shareImage = "/kalo-kcal.png";
+export const shareImage = "/kalo-kcal.png?v=2";
 export const foodPages = new Map(foods.map((f) => [foodSlug(f), f]));
 export { foodPath };
 export const categories: Record<string, string> = {
@@ -26,7 +26,7 @@ export function meta(
     image === shareImage
       ? {
           url: origin + image,
-          alt: "Kalo bên tô phở bò và bánh mì. Bữa này bao nhiêu kcal?",
+          alt: "Kalo – Tính calo từng bữa. Linh vật cơm trắng vẫy tay trên nền cam.",
           width: 1200,
           height: 630,
           type: "image/png",
